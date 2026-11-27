@@ -1,0 +1,13 @@
+# 出所・ライセンス記録（mv/mori-sukisugitemetsu-h3swap / 私的検証・非公開）
+
+[[asset]]
+path = "audio/source_full.wav"
+source = "/Users/hondayushi/Downloads/M!LK - 好きすぎて滅！(19秒).mp4 から抽出した 48kHz ステレオ音源"
+license = "利用者提供（著作物・私的検証用のみ・外部公開不可）"
+note = "Demucs ボーカル分離 AudioLock 同期および通し音声"
+
+[[asset]]
+path = "clips/mori_mv_h3swap_assembled_19s.mp4"
+source = "Google Colab ComfyUI + MiniMax-H3 Ref2VA + akatz-ai/MiniMax-H3-Character-Swap-LoRA (v1.5) + AudioLock（Cut 04/06/09/10）＋ Wan-Animate-2 / Wan 2.2 Animate Mix Mode（Cut 02/05/15/16）結合"
+license = "MiniMax-H3 Community License + Apache 2.0（Wan）＋利用者提供素材（AI 生成映像を含む・EU/UK/KR/US 向け不可・私的検証非公開）"
+note = "口元・音声同期・歌唱表情・タイトル5人・客席5人を H3 Character Swap LoRA V1.5 + AudioLock で1パス差し替え、超短尺パン・マント翻しは Wan 版を併用"

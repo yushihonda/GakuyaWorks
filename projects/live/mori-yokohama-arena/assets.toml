@@ -1,0 +1,55 @@
+# live/mori-yokohama-arena の素材台帳（Colab から生成動画を持ち帰ったらここへ追記する）
+
+[[asset]]
+path = "refs/mori_ref_face.jpg"
+source = "/Users/hondayushi/Downloads/森/20251126_210418.jpg（正立化・顔中心クロップ）"
+license = "利用者提供（私的検証用・非公開）"
+note = "R2V 最優先参照画像（<Picture 1> 正面・笑顔・小物除外）"
+
+[[asset]]
+path = "refs/mori_sheet_3quarter.jpg"
+source = "mori_ref_face.jpg から派生生成した斜め45度・本番衣装キャラクターシート（2026-11-26）"
+license = "利用者提供写真からの派生素材（私的検証用・非公開）"
+note = "R2V キャラクターシート（<Picture 2> 斜め45度プロフィール＋黒ジャケット・白T・茶色レザーストラップ固定用）"
+
+[[asset]]
+path = "refs/mori_ref_01.jpg"
+source = "/Users/hondayushi/Downloads/森/20251126_210418.jpg（正立化・リサイズ）"
+license = "利用者提供（私的検証用・非公開）"
+note = "R2V 主参照画像（正面・笑顔）"
+
+[[asset]]
+path = "refs/mori_ref_02.jpg"
+source = "/Users/hondayushi/Downloads/森/20250517_142305.jpg（正立化・リサイズ）"
+license = "利用者提供（私的検証用・非公開）"
+note = "R2V 補助参照画像（正面アップ）"
+
+[[asset]]
+path = "audio/chorus_1st.wav"
+source = "利用者アップロード音源（source_track.mp3 の 01:02.75〜01:23.95 を切り出し・21.20s・48kHz stereo）"
+license = "利用者提供（著作物・私的検証用のみ・外部公開不可）"
+note = "1番サビ通し音源（スネア入り〜「愛してるの響きだけで」〜「つぶれるほど抱きしめて」終端まで）"
+
+[[asset]]
+path = "clips/chorus_01_aishiteru.mp4"
+source = "Google AI Ultra / Colab L4 (24GB VRAM) / ComfyUI 0.46.0 / MiniMax-H3 ref2va_pruned_int8_convrot + video_vae_fp16 + audio_vae_fp32 + MiniMaxH3AudioLatentLock (2026-11-26)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "1番サビ カット1（5.33s使用・AudioLock版）。1344x768, 24fps, 141f (5.875s), 20 steps, beta scheduler, ref_image_size=match, 2アングル参照(<Picture 1>=mori_ref_face.jpg, <Picture 2>=mori_sheet_3quarter.jpg), 実音源ロック=slice_01.wav (1,32,2,235), seed=2026112621"
+
+[[asset]]
+path = "clips/chorus_02_tsuyoku.mp4"
+source = "Google AI Ultra / Colab L4 (24GB VRAM) / ComfyUI 0.46.0 / MiniMax-H3 ref2va_pruned_int8_convrot + video_vae_fp16 + audio_vae_fp32 + MiniMaxH3AudioLatentLock (2026-11-26)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "1番サビ カット2（5.04s使用・AudioLock版）。1344x768, 24fps, 141f (5.875s), 20 steps, beta scheduler, ref_image_size=match, 2アングル参照, 実音源ロック=slice_02.wav (1,32,2,235), seed=2026112622"
+
+[[asset]]
+path = "clips/chorus_03_sasayaka.mp4"
+source = "Google AI Ultra / Colab L4 (24GB VRAM) / ComfyUI 0.46.0 / MiniMax-H3 ref2va_pruned_int8_convrot + video_vae_fp16 + audio_vae_fp32 + MiniMaxH3AudioLatentLock (2026-11-26)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "1番サビ カット3（5.17s使用・AudioLock版）。1344x768, 24fps, 141f (5.875s), 20 steps, beta scheduler, ref_image_size=match, 2アングル参照, 実音源ロック=slice_03.wav (1,32,2,235), seed=2026112623"
+
+[[asset]]
+path = "clips/chorus_04_dakishimete.mp4"
+source = "Google AI Ultra / Colab L4 (24GB VRAM) / ComfyUI 0.46.0 / MiniMax-H3 ref2va_pruned_int8_convrot + video_vae_fp16 + audio_vae_fp32 + MiniMaxH3AudioLatentLock (2026-11-26)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "1番サビ カット4（5.67s使用・AudioLock版）。1344x768, 24fps, 141f (5.875s), 20 steps, beta scheduler, ref_image_size=match, 2アングル参照, 実音源ロック=slice_04.wav (1,32,2,235), seed=2026112624"

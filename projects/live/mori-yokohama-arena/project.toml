@@ -1,0 +1,51 @@
+# live/mori-yokohama-arena: 横浜アリーナ ライブ検証（1番サビ 21.2秒・4カット構成）
+# Colab のセル 0 で PROJECT_PATH = "live/mori-yokohama-arena" と DOWNLOAD_REF2V = True を設定して生成し、
+# Google ドライブの Colab Notebooks/Live3D_work/projects/live/mori-yokohama-arena/clips/（または CLI download）から clips/ へ配置してビルドする。
+
+[project]
+title = "森 横浜アリーナ ライブ検証（1番サビ）"
+width = 1344
+height = 768
+fps = 24
+
+[audio]
+# 利用者提供音源の 1 番サビ（01:02.75〜01:23.95・21.20秒）を途切れなく 1 本で再生（私的検証のみ・外部公開不可）
+bgm = "audio/chorus_1st.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.25
+fade_out = 0.70
+contrast = 1.03
+saturation = 1.04
+
+[[shots]]
+id = "chorus_01_aishiteru"
+backend = "clip"
+src = "clips/chorus_01_aishiteru.mp4"
+duration = 5.35
+keep_audio = false
+
+[[shots]]
+id = "chorus_02_tsuyoku"
+backend = "clip"
+src = "clips/chorus_02_tsuyoku.mp4"
+duration = 5.05
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "chorus_03_sasayaka"
+backend = "clip"
+src = "clips/chorus_03_sasayaka.mp4"
+duration = 5.15
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "chorus_04_dakishimete"
+backend = "clip"
+src = "clips/chorus_04_dakishimete.mp4"
+duration = 5.65
+keep_audio = false
+transition = "cut"

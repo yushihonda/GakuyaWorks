@@ -1,0 +1,14 @@
+#!/bin/bash
+# Live3D 3D pre-vis launcher (shrimbly/blockout, MIT): Node 20+ を探して canvas CLI を起動する。
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+for dir in /opt/homebrew/bin /usr/local/bin; do
+  if [ -d "$dir" ] && [[ ":$PATH:" != *":$dir:"* ]]; then
+    PATH="$dir:$PATH"
+  fi
+done
+export PATH
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js 20 以上が見つかりません。" >&2
+  exit 1
+fi
+exec node "$ROOT/tools/blockout/bin/canvas.mjs" "$@"

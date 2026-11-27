@@ -1,0 +1,16 @@
+#!/bin/bash
+# Live3D studio launcher: tomllib を持つ Python (3.11+) を探して studio パッケージを起動する。
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+for dir in /opt/homebrew/bin /usr/local/bin; do
+  if [ -d "$dir" ] && [[ ":$PATH:" != *":$dir:"* ]]; then
+    PATH="$PATH:$dir"
+  fi
+done
+export PATH
+for py in python3.12 python3.11 python3.13 python3; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import tomllib' >/dev/null 2>&1; then
+    PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m studio "$@"
+  fi
+done
+echo "Python 3.11 以上（tomllib 付き）が見つかりません。" >&2
+exit 1

@@ -1,0 +1,23 @@
+# mv/mori-sukisugitemetsu-h3swap: MiniMax-H3 Character Swap LoRA V1.5 + AudioLock 最強融合版
+[project]
+title = "森 大河（MORI TAIGA）好きすぎて滅！19秒 H3 Character Swap LoRA V1.5 + AudioLock"
+width = 1280
+height = 720
+fps = 24
+
+[audio]
+bgm = "audio/source_full.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.0
+fade_out = 0.0
+contrast = 1.01
+saturation = 1.02
+
+[[shots]]
+id = "mori_mv_h3swap_19s"
+backend = "clip"
+src = "clips/mori_mv_h3swap_assembled_19s.mp4"
+duration = 19.0
+keep_audio = false

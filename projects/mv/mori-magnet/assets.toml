@@ -1,0 +1,49 @@
+# mv/mori-magnet の素材台帳（私的検証用・非公開）
+
+[[asset]]
+path = "audio/source_full.wav"
+source = "/Users/hondayushi/Downloads/磁石(Magnet) - 11秒.mp4 より抽出した48kHzステレオ音源（10.98s）"
+license = "利用者提供（著作物・私的検証用のみ・外部公開不可）"
+note = "本編通し音声およびDemucsボーカル分離元音源"
+
+[[asset]]
+path = "refs/mori_ref_face.jpg"
+source = "/Users/hondayushi/Downloads/森/20251126_210418.jpg（正立化・顔中心クロップ）"
+license = "利用者提供（私的検証用・非公開）"
+note = "森さん正面参照画像（<Picture 2>）"
+
+[[asset]]
+path = "refs/mori_magnet_black.jpg"
+source = "mori_ref_face.jpg から生成した和室金屏風・黒モードダンス衣装キャラシート（2026-11-27、裾を腰のすぐ上まで上げた差替）"
+license = "私的検証用・非公開"
+note = "Cut 1 / Cut 2 / Cut 4 用 <Picture 1>（胸はモックネック、お腹は細い帯、ズボンはフルレングス）"
+
+[[asset]]
+path = "refs/mori_magnet_olive.jpg"
+source = "mori_ref_face.jpg から生成した松金屏風・オリーブグリーン衣装キャラシート（2026-11-27、裾を腰のすぐ上まで上げた差替）"
+license = "私的検証用・非公開"
+note = "Cut 3 用 <Picture 1>（胸と背中はシャツ、お腹は細い帯、ズボンはフルレングス）"
+
+[[asset]]
+path = "clips/magnet_01_intro.mp4"
+source = "Colab ComfyUI + MiniMax-H3 R2V + AudioLock (Demucs vocals)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "Cut 1 (0.00-1.84s, 56f, 1344x768)"
+
+[[asset]]
+path = "clips/magnet_02_group.mp4"
+source = "Colab ComfyUI + MiniMax-H3 R2V + AudioLock (Demucs vocals)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "Cut 2 (1.84-4.57s, 73f, 1344x768)"
+
+[[asset]]
+path = "clips/magnet_03_olive.mp4"
+source = "Colab ComfyUI + MiniMax-H3 R2V + AudioLock (Demucs vocals)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "Cut 3 (4.57-8.14s, 90f, 1344x768)"
+
+[[asset]]
+path = "clips/magnet_04_climax.mp4"
+source = "Colab ComfyUI + MiniMax-H3 R2V + AudioLock (Demucs vocals)"
+license = "MiniMax-H3 ライセンス準拠（AI生成映像・私的検証用・非公開・EU/UK/KR/US向け不可）"
+note = "Cut 4 (8.14-10.98s, 73f, 1344x768)"

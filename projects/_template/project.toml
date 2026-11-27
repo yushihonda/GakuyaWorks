@@ -1,0 +1,42 @@
+# 新しい動画の定義。`bin/studio new <名前>` でこのファイルが複製される。
+# Colab（ComfyUI + MiniMax-H3）で生成した動画や静止画素材を、ショットとして1本にまとめる。
+
+[project]
+title = "無題"
+width = 1344
+height = 768
+fps = 24
+
+[audio]
+voice = "auto"    # macOS の say の声。narration_src があるショットは say を使わない
+rate = 185        # 読む速さ
+# bgm = "assets/bgm.wav"      # 任意。全体にループで敷く
+# bgm_gain = 0.25
+# [[audio.sfx]]               # 任意。効果音
+# file = "assets/click.wav"
+# shot = "scene01"            # このショットの開始を基準に
+# at = 1.2                    # 何秒後に鳴らすか
+# gain = 0.8
+
+# ---- ショット（上から順につながる）----
+# backend:
+#   "clip"   Colab で生成した動画などの既存動画。src = ファイル, start = 開始秒, duration = 任意（省略時は残り全部）, keep_audio = true で元音声を活かす
+#   "image"  静止画。src = ファイル, duration = 必須, zoom = 終了時の倍率（1.05 でゆっくり寄り）
+
+[[shots]]
+id = "scene01"
+backend = "clip"
+src = "clips/scene01.mp4"
+duration = 5.0
+keep_audio = true
+narration = "ここにナレーションを書きます。"
+# narration_src = "audio/narration/scene01.wav"  # Colab（Drama 3）の wav。書くと say の代わりにこれを使う
+fit_narration = true        # 読み終わるまで尺を伸ばす
+
+[[shots]]
+id = "scene02"
+backend = "clip"
+src = "clips/scene02.mp4"
+duration = 5.0
+transition = "fade"         # 直前とのつなぎ: "cut"（既定） / "fade"
+transition_s = 0.6

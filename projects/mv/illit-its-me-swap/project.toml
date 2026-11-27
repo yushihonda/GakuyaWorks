@@ -1,0 +1,23 @@
+# mv/illit-its-me-swap: ILLIT 'It's Me' 17.5秒 H3 Character Swap LoRA V1.5 + AudioLock（ローカル限定）
+[project]
+title = "ILLIT It's Me 17.5秒 人物差し替え（H3 Character Swap LoRA V1.5 + AudioLock）"
+width = 1280
+height = 720
+fps = 24
+
+[audio]
+bgm = "audio/source_full.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.0
+fade_out = 0.0
+contrast = 1.01
+saturation = 1.01
+
+[[shots]]
+id = "illit_swap_17s"
+backend = "clip"
+src = "clips/illit_swap_assembled_17s.mp4"
+duration = 17.56
+keep_audio = false

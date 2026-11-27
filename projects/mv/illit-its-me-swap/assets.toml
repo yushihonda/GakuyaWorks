@@ -1,0 +1,26 @@
+# mv/illit-its-me-swap 素材・出所・ライセンス記録（ローカル限定・Google ドライブ非保存）
+
+[[asset]]
+path = "clips/illit_swap_assembled_17s.mp4"
+source = "Colab ComfyUI ハイブリッド人物差し替え（主役アップ 3 カット: MiniMax-H3 Ref2VA int8_convrot + akatz-ai/MiniMax-H3-Character-Swap-LoRA V1.5 + Demucs AudioLock / 引き 6 カット＆白ヘアバンド Cut 07: Wan 2.2 Animate 14B int8_convrot Mix Mode + Relight LoRA + lightx2v 8-step + SAM2・YOLO-pose）。元動画: /Users/hondayushi/Downloads/ILLIT (아일릿) 'It’s Me’ (17秒).mp4、差し替え対象: /Users/hondayushi/Downloads/20261101_200803(0).jpg（生成日: 2026-11-27、第3回独立レビュー 8.6/10 PASS）"
+license = "ローカル検証限定・非公開（AI 生成映像を含む。元 MV 映像および人物写真の権利・MiniMax-H3 / Wan 2.2 ライセンスに従い外部公開・商用利用しない）"
+
+[[asset]]
+path = "audio/source_full.wav"
+source = "/Users/hondayushi/Downloads/ILLIT (아일릿) 'It’s Me’ (17秒).mp4 より無改変抽出（48kHz ステレオ）"
+license = "ローカル検証限定・非公開（元楽曲の権利に従い外部公開・商用利用しない）"
+
+[[asset]]
+path = "refs/target_ref_face.jpg"
+source = "/Users/hondayushi/Downloads/20261101_200803(0).jpg（EXIF 回転補正のみ）"
+license = "利用者提供の個人写真（ローカル検証限定・ドライブ非保存）"
+
+[[asset]]
+path = "refs/target_dojo_ref.jpg"
+source = "refs/target_ref_face.jpg を基に生成した白テコンドー道着参照画像（2026-11-27）"
+license = "ローカル検証限定（AI 生成画像・ドライブ非保存）"
+
+[[asset]]
+path = "refs/target_dojo_headband_ref.jpg"
+source = "refs/target_ref_face.jpg + refs/target_dojo_ref.jpg を基に生成した白ヘアバンド付き道着参照画像（2026-11-27）"
+license = "ローカル検証限定（AI 生成画像・ドライブ非保存）"

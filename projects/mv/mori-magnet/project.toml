@@ -1,0 +1,47 @@
+# mv/mori-magnet: 森さん「磁石(Magnet)」11秒 和室金屏風ダンス＆リップシンク MV 検証
+[project]
+title = "森さん 磁石(Magnet) 11秒 和室金屏風MV検証"
+width = 1344
+height = 768
+fps = 24
+
+[audio]
+bgm = "audio/source_full.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.0
+fade_out = 0.25
+contrast = 1.03
+saturation = 1.04
+
+[[shots]]
+id = "magnet_01_intro"
+backend = "clip"
+src = "clips/magnet_01_intro.mp4"
+duration = 1.84
+keep_audio = false
+
+[[shots]]
+id = "magnet_02_group"
+backend = "clip"
+src = "clips/magnet_02_group.mp4"
+duration = 2.73
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "magnet_03_olive"
+backend = "clip"
+src = "clips/magnet_03_olive.mp4"
+duration = 3.57
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "magnet_04_climax"
+backend = "clip"
+src = "clips/magnet_04_climax.mp4"
+duration = 2.84
+keep_audio = false
+transition = "cut"

@@ -1,0 +1,9 @@
+# 素材の台帳。動画に使う素材（生成動画・静止画・音）は、ここに入手元とライセンスを書く。
+# 書いていない素材を使うと `bin/studio qc` が注意を出す。
+# プロジェクト専用の素材は projects/<名前>/assets.toml に同じ書式で書く（path はプロジェクトからの相対）。
+#
+# [[asset]]
+# path = "clips/scene01.mp4"
+# source = "ComfyUI + MiniMax-H3 (Colab, H3_t2v_高画質)"
+# license = "MiniMax H3 Community License"
+# note = "1344x768, 5s, 20 steps, turbo off"
