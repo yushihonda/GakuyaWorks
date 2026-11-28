@@ -54,8 +54,12 @@
 
 ## 音・素材
 
+- X の公開投稿を制作調査に使うときは、`bin/studio x-post <投稿URL>` で X 公式の埋め込みを読み、出典には元の投稿 URL を残す。[README の手順](README.md#x-の公開投稿を制作調査に使う)
+
 - ナレーションは 1 ショットに 1 つ、ショットの尺に収める（`fit_narration = true`）。Colab で作った wav は `narration_src` に書く（macOS `say` は使わない）。歌は `[audio] bgm` に置き、そのショットは `keep_audio = false` にする。
-- 話し声は [colab/voice_drama3.ipynb](colab/voice_drama3.ipynb)（G4、Drama 3 日本語版）、歌は [colab/music_minimax3.ipynb](colab/music_minimax3.ipynb)（A100、MiniMax Music 3）。元は [colab/make_audio_notebooks.py](colab/make_audio_notebooks.py)。
+- 日本語の話し声は [colab/voice_irodori.ipynb](colab/voice_irodori.ipynb)。声と台詞の候補を試聴し、採用した 48 kHz WAV を `narration_src` に使う。[colab/voice_drama3.ipynb](colab/voice_drama3.ipynb)（G4、Drama 3 日本語版）は演技の比較にも使える。音声ノートは [colab/make_audio_notebooks.py](colab/make_audio_notebooks.py) で書き出す。
+- 日本語の歌は [colab/music_yue2.ipynb](colab/music_yue2.ipynb)（L4、A100 または G4）。ひらがなと語の区切りを使い、候補の歌い回し、歌詞、曲の終わり方を試聴してから採用テイクを決める。歌の比較には [colab/music_minimax3.ipynb](colab/music_minimax3.ipynb) も使える。
+- 音声専用 Colab セッションの利用は Google AI プラン付属のユニット内で行う。外部音声生成 API、ユニットの追加購入、従量課金は使わない。併走の指定があるときは音声用セッションだけを停止し、その終了を確認する。
 - 音量の正規化（-16 LUFS）とナレーション中の BGM ダッキングは自動で入る。
 - 外部素材（生成動画・静止画・音）は `projects/<名前>/assets.toml` または `assets/manifest.toml` に出所とライセンスを書いてから使う。
 - 追加のダウンロードやインストールは、必ず利用者の許可を得てから行う。
@@ -78,6 +82,7 @@
 
 検証や失敗から分かったことを 1 行ずつ記録する（何が起きたか → どう防ぐか）。
 
+- Diffusers 0.43.0 の MiniMax Music 3 は生成音を NumPy 配列で返すことがあり、`detach()` 前提だと推論後の WAV 保存で止まる → Tensor と NumPy 配列の両方を受け付け、48 kHz WAV に書き出す。
 - Colab の監視セル（`WATCH`）で ComfyUI API が例外を出し続けると `continue` により時間上限・無操作判定が飛ばされて自動停止しない恐れがあった → 例外時でも経過時間判定を必ず回し、API 連続エラー 10 回でも自動停止するよう修正し、`make_notebook.py --check` にシミュレーション検証を組み込んだ。
 - macOS の非対話シェルでは `/opt/homebrew/bin` が `PATH` に入らず `bin/studio` や `ffmpeg` が見つからないことがあった → `bin/studio` と `studio/tools.py` で `/opt/homebrew/bin`・`/usr/local/bin` をフォールバック探索するようにした。
 - Colab の「アップロード」画面での自動ファイル選択は内蔵ブラウザの保護対象でブロックされることがある → ノートブックの選択のみ利用者がブラウザ画面で行い、以降の検証へ進む。

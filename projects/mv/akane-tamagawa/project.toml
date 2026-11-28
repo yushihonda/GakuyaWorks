@@ -1,0 +1,48 @@
+# mv/akane-tamagawa: 多摩川河川敷 MV 雰囲気再現（MiniMax-H3 R2V + AudioLock / ローカル限定）
+[project]
+title = "多摩川河川敷 MV 雰囲気再現（MiniMax-H3 R2V + AudioLock）"
+width = 1280
+height = 720
+fps = 24
+
+[audio]
+bgm = "audio/source_full.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.0
+fade_out = 0.0
+contrast = 1.01
+saturation = 1.02
+
+[[shots]]
+id = "tama_01_walk"
+backend = "clip"
+src = "clips/tama_01_walk.mp4"
+duration = 4.25
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "tama_02_river"
+backend = "clip"
+src = "clips/tama_02_river.mp4"
+duration = 4.42
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "tama_03_feel"
+backend = "clip"
+src = "clips/tama_03_feel.mp4"
+duration = 3.50
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "tama_04_finale"
+backend = "clip"
+src = "clips/tama_04_finale.mp4"
+duration = 3.55
+keep_audio = false
+transition = "cut"

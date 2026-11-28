@@ -1,12 +1,12 @@
 """Colab で話し声と歌を作るノートブックを書き出す。
 
-  python3 colab/make_audio_notebooks.py           # 2 つのノートを書き出す
+  python3 colab/make_audio_notebooks.py           # 音声ノートを書き出す
   python3 colab/make_audio_notebooks.py --check   # セルの構文と、音声グラフの組み立てを検査する
 
 ノートブックを直接編集せず、このファイルを直してから書き出す。
 
-話し声: Fish Audio Drama 3 の日本語版（ComfyUI-Drama3）を G4 で動かす。
-歌:     MiniMax Music 3（diffusers）を A100 で動かす。
+話し声: Irodori-TTS または Fish Audio Drama 3 の日本語版を動かす。
+歌:     YuE2 または MiniMax Music 3 を動かす。
 """
 
 import ast
@@ -14,14 +14,22 @@ import json
 import sys
 from pathlib import Path
 
+if __package__:
+    from . import irodori_cells, yue2_cells
+else:
+    import irodori_cells
+    import yue2_cells
+
+IRODORI_OUT = Path(__file__).with_name("voice_irodori.ipynb")
 VOICE_OUT = Path(__file__).with_name("voice_drama3.ipynb")
 MUSIC_OUT = Path(__file__).with_name("music_minimax3.ipynb")
+YUE2_OUT = Path(__file__).with_name("music_yue2.ipynb")
 
 VOICE_HEADER = """# Drama 3 日本語版 on Google Colab（話し声）
 
 Fish Audio Drama 3 の日本語版で、説明文から声を1本作り、その声でナレーションを読む。できた wav は Google ドライブに残し、Live3D のショットでは `narration_src` に書く（macOS の `say` は使わない）。
 
-歌は作らない。歌は `music_minimax3.ipynb`（A100、MiniMax Music 3）。
+日本語の歌は `music_yue2.ipynb`、MiniMax Music 3 の試聴比較は `music_minimax3.ipynb` を使う。
 
 ## 始める前に
 
@@ -480,6 +488,7 @@ try:
     if not SONGS:
         print("SONGS が空です。歌詞と説明を書いて、このセルを再実行してください。")
     else:
+        import numpy as np
         import soundfile as sf
         import torch
         from diffusers import ModularPipeline
@@ -510,7 +519,10 @@ try:
                 generator=torch.Generator("cuda").manual_seed(int(item["seed"])),
                 output="audios",
             )[0]
-            arr = audio.detach().float().cpu().numpy()
+            if torch.is_tensor(audio):
+                arr = audio.detach().float().cpu().numpy()
+            else:
+                arr = np.asarray(audio, dtype=np.float32)
             if arr.ndim == 2 and arr.shape[0] <= 2 and arr.shape[0] < arr.shape[1]:
                 arr = arr.T
             tmp = f"/content/{safe_id(item['id'])}_raw.wav"
@@ -578,6 +590,24 @@ def voice_notebook() -> dict:
     }
 
 
+def irodori_notebook() -> dict:
+    return {
+        "nbformat": 4,
+        "nbformat_minor": 4,
+        "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "A100"}, "kernelspec": {"display_name": "Python 3", "name": "python3"}},
+        "cells": _cells(irodori_cells.CELLS),
+    }
+
+
+def yue2_notebook() -> dict:
+    return {
+        "nbformat": 4,
+        "nbformat_minor": 4,
+        "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "L4"}, "kernelspec": {"display_name": "Python 3", "name": "python3"}},
+        "cells": _cells(yue2_cells.CELLS),
+    }
+
+
 def music_notebook() -> dict:
     setup = GUARD.replace("__ALLOWED__", '("A100", "PRO 6000")').replace("__MIN_FREE__", "40")
     return {
@@ -601,7 +631,7 @@ def music_notebook() -> dict:
 def check() -> None:
     voice = voice_notebook()
     music = music_notebook()
-    for book in (voice, music):
+    for book in (voice, music, irodori_notebook(), yue2_notebook()):
         for cell in book["cells"]:
             if cell["cell_type"] == "code":
                 ast.parse(cell["source"] if isinstance(cell["source"], str) else "".join(cell["source"]))
@@ -632,13 +662,17 @@ def check() -> None:
     assert 'DRIVE_DIR = "Colab Notebooks/Live3D_work"' in music["cells"][2]["source"]
     assert "/projects/" in voice["cells"][6]["source"] and "/workflows/voice" in voice["cells"][6]["source"]
     assert "/projects/" in music["cells"][6]["source"] and "/audio/songs" in music["cells"][6]["source"]
+    irodori_cells.check()
+    yue2_cells.check()
     print("検査: すべて通過")
 
 
 if __name__ == "__main__":
     check()
     if "--check" not in sys.argv:
-        VOICE_OUT.write_text(json.dumps(voice_notebook(), ensure_ascii=False, indent=1), encoding="utf-8")
-        MUSIC_OUT.write_text(json.dumps(music_notebook(), ensure_ascii=False, indent=1), encoding="utf-8")
-        print("書き出し:", VOICE_OUT)
-        print("書き出し:", MUSIC_OUT)
+        for dest, book in ((VOICE_OUT, voice_notebook()), (MUSIC_OUT, music_notebook()),
+                           (IRODORI_OUT, irodori_notebook()), (YUE2_OUT, yue2_notebook())):
+            rendered = json.dumps(book, ensure_ascii=False, indent=1)
+            if not dest.exists() or dest.read_text(encoding="utf-8") != rendered:
+                dest.write_text(rendered, encoding="utf-8")
+                print("書き出し:", dest)

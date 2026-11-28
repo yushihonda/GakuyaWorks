@@ -1,0 +1,26 @@
+# mv/akane-tamagawa 素材・出所・ライセンス記録（ローカル限定・Google ドライブ非保存）
+
+[[asset]]
+path = "audio/source_full.wav"
+source = "利用者提供の参考動画（マイムービー 2.mp4）から無改変抽出（48kHz ステレオ）"
+license = "ローカル検証限定・非公開（元動画・楽曲の権利に従い外部公開・商用利用しない）"
+
+[[asset]]
+path = "clips/tama_01_walk.mp4"
+source = "Google Colab ComfyUI MiniMax-H3 Ref2VA (int8_convrot + fp16 Video VAE, 1344x768, 20 steps non-Turbo) + Demucs 実ボーカル AudioLock により生成（2026-11-28）"
+license = "ローカル検証限定・非公開（AI 生成映像を含む。MiniMax H3 Community License に従う）"
+
+[[asset]]
+path = "clips/tama_02_river.mp4"
+source = "Round 2 の寄り参照による再生成。Google Colab ComfyUI MiniMax-H3 Ref2VA (int8_convrot + fp16 Video VAE, 1344x768, 20 steps non-Turbo) + Demucs 実ボーカル AudioLock により生成（2026-11-28）"
+license = "ローカル検証限定・非公開（AI 生成映像を含む。MiniMax H3 Community License に従う）"
+
+[[asset]]
+path = "clips/tama_03_feel.mp4"
+source = "Google Colab ComfyUI MiniMax-H3 Ref2VA (int8_convrot + fp16 Video VAE, 1344x768, 20 steps non-Turbo) + Demucs 実ボーカル AudioLock により生成（2026-11-28）"
+license = "ローカル検証限定・非公開（AI 生成映像を含む。MiniMax H3 Community License に従う）"
+
+[[asset]]
+path = "clips/tama_04_finale.mp4"
+source = "Round 2 の寄り参照による再生成。Google Colab ComfyUI MiniMax-H3 Ref2VA (int8_convrot + fp16 Video VAE, 1344x768, 20 steps non-Turbo) + Demucs 実ボーカル AudioLock により生成（2026-11-28）"
+license = "ローカル検証限定・非公開（AI 生成映像を含む。MiniMax H3 Community License に従う）"

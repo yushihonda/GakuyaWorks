@@ -1,4 +1,4 @@
-# 企画・演出設計: `mv/mori-sukisugitemetsu-h3swap`（MiniMax-H3 Character Swap LoRA V1.5 ＋ AudioLock 最強融合版）
+# 企画・演出設計: `mv/mori-sukisugitemetsu`（MiniMax-H3 Character Swap LoRA V1.5 ＋ AudioLock 最強融合版）
 
 ## 目的・方針
 - Wan-Animate-2（無音モデル）で課題だった「歌唱口元と実音声のズレ」「表情の硬さ」を根本解決するため、**音声＋映像同時生成モデル MiniMax-H3 に人物差し替え専用 LoRA（`akatz-ai/MiniMax-H3-Character-Swap-LoRA` V1.5, 155MB）と実ボーカル `AudioLock` を統合**。
