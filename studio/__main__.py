@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, assemble as assemble_mod, media as media_mod, qc as qc_mod, review as review_mod, shots as shots_mod
+from . import x_post
 from .config import PROJECTS_DIR, list_projects, load_project, normalize_project_name
 from .tools import ROOT, StudioError, find_exe, has_audio, log, probe_duration, run
 
@@ -143,6 +144,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("check", help="必要なツールを確認").set_defaults(func=cmd_check)
     sub.add_parser("list", help="プロジェクトとショットの一覧").set_defaults(func=cmd_list)
+
+    p = sub.add_parser("x-post", help="X の公開投稿を公式埋め込みから取得")
+    p.add_argument("url", help="X または Twitter の公開投稿URL")
+    p.set_defaults(func=x_post.command)
 
     p = sub.add_parser("new", help="テンプレートから新しいプロジェクトを作る")
     p.add_argument("name")

@@ -19,7 +19,7 @@ ROOT = "/Users/hondayushi/workspaece/Movies/Live3D"
 SCR = "/Users/hondayushi/.gemini/antigravity/brain/7566ead7-7cc1-48a7-88f6-63f51d6b4fee/scratch"
 ORIG_FRAMES = f"{SCR}/mv_frames"
 WAN_ASSEMBLED = f"{SCR}/wan_assembled_frames"
-H3S_CLIPS = f"{ROOT}/projects/mv/mori-sukisugitemetsu-h3swap/clips"
+H3S_CLIPS = f"{ROOT}/projects/mv/mori-sukisugitemetsu/clips"
 OUT_FRAMES = f"{SCR}/h3swap_assembled_frames"
 OUT_VIDEO = f"{H3S_CLIPS}/mori_mv_h3swap_assembled_19s.mp4"
 
