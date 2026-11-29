@@ -41,13 +41,13 @@ HEADER = """# ComfyUI + MiniMax H3 on Google Colab（画質重視）
 - 使うのは、加入しているプランに付いてくるコンピューティング ユニットだけ。**ユニットの購入（Pay As You Go）や上位プランへの変更の画面が出ても、押さなければ追加の請求は発生しない。**
 - A100 はユニットの減りが速い（第三者の記載では 1 時間に 5〜8 ユニット）。正確な数字は「リソース」の表示で確かめる。
 - **最後のセルが見張り役になり、何も生成していない時間が続くと、ランタイムを接続解除して削除する。** 準備の途中で失敗したときも止める。
-- 手で止めるときは「ランタイム → ランタイムを接続解除して削除」を実行したあと、**「ランタイム → セッションの管理」でアクティブなセッションが 0 件であることを確認し、誤って再接続されないようタブも閉じる**（タブを閉じるだけでは止まらないが、逆に削除後に開きっぱなしにすると操作や復帰で再接続されることがある）。
+- 手で止めるときは「ランタイム → ランタイムを接続解除して削除」を実行する。「ランタイム → セッションの管理」でこの作業のセッションが消えたことを確認し、自動再接続を防ぐためこのタブを閉じる。
 
 ## 画質を優先する設定（公式の手順と、公開されている検証から）
 
 | 項目 | 設定 | 理由 |
 |---|---|---|
-| 解像度 | 1344×768（横）／ 768×1344（縦） | モデルが学習した大きさ。これより大きくしても良くならない |
+| 解像度 | 1344×768（横）／ 768×1344（縦） | 画質と生成時間を比較する標準の解像度 |
 | 長さ | 5 秒前後。長い場面は短い動画 2 本に分ける | 長くするほど計算が急に重くなり、崩れやすい |
 | ステップ数 | 20（動きを安定させたいときは 25） | 公式の既定と推奨 |
 | サンプラー | res_multistep / simple | 公式テンプレートの設定。normal は避ける |
@@ -69,8 +69,9 @@ DRIVE_DIR = "Colab Notebooks/Live3D_work"  # 作業用フォルダ（完成品�
 PROJECT_PATH = ""           # ジャンル/プロジェクト名（例: "live/mori-yokohama-arena"）。空なら test/ に入る
 ALLOWED_GPUS = ("A100", "L4", "PRO 6000")  # これ以外の GPU だったら止める（T4 では動かない。PRO 6000 は Colab Pro+ の G4）
 HIGH_PRECISION_VAE = True   # 映像の復元に、圧縮の弱い（fp16）ほうを使う（+5.2GB）
+OUTPUT_ASPECT = "16:9 (Widescreen)"  # 縦は "9:16 (Portrait Widescreen)"、公式既定は None
 DOWNLOAD_REF2V = False      # 参照の画像・動画・音声から作るモデルも取得する（レベル B/C 向け・+21GB）
-DOWNLOAD_CONTROLNET = False # 深度・線画・ポーズの制御動画を使う Fun ControlNet の重みも取得する（レベル D がある回だけ True）
+DOWNLOAD_CONTROLNET = False # レベル D がある回だけ True。必要な Ref2VA もまとめて取得する
 IDLE_MINUTES = 20           # 何も生成していない時間がこれだけ続いたら、ランタイムを止める
 MAX_HOURS = 3               # 生成中でも、起動からこの時間を超えたら止める
 AUTO_STOP = True            # False にすると自動では止めない（ユニットを使い続けるので注意）
@@ -96,7 +97,7 @@ def stop_runtime(reason):
             files.download("/content/comfy_output.zip")
             print("出力をまとめてダウンロードします。60 秒待ちます。")
             time.sleep(60)
-    print("15 秒後にランタイムを接続解除して削除します。終了後は「ランタイム → セッションの管理」で 0 件を確認し、タブを閉じてください。")
+    print("15 秒後にこのランタイムを削除します。「セッションの管理」でこの作業のセッションが消えたことを確認し、タブを閉じてください。")
     time.sleep(15)
     from google.colab import runtime
     runtime.unassign()
@@ -135,7 +136,7 @@ def _():
         raise RuntimeError("GPU がありません。ランタイムのタイプで A100 GPU を選んでください。")
     if not any(name in gpu for name in ALLOWED_GPUS):
         raise RuntimeError(f"この GPU は対象外です（対象: {ALLOWED_GPUS}）。ランタイムのタイプを変えてください。")
-    need = 55 + (25 if DOWNLOAD_REF2V else 0) + (15 if DOWNLOAD_CONTROLNET else 0)
+    need = 55 + (25 if DOWNLOAD_REF2V or DOWNLOAD_CONTROLNET else 0) + (15 if DOWNLOAD_CONTROLNET else 0)
     if free < need:
         raise RuntimeError(f"ディスクの空きが {need}GB 未満です。モデルを置けません。")
     if ram < 24:
@@ -159,7 +160,7 @@ def _():
 
 MODELS = '''@guarded("保存先とモデルの準備")
 def _():
-    global OUTPUT_DIR, WORKFLOW_DIR, INPUT_DIR
+    global OUTPUT_DIR, WORKFLOW_DIR, INPUT_DIR, CONTROLNET_PATCH
     sub = PROJECT_PATH.strip().strip("/")
     if USE_DRIVE:
         from google.colab import drive
@@ -200,11 +201,12 @@ def _():
     ]
     if HIGH_PRECISION_VAE:
         files.append("vae/minimax_h3_video_vae_fp16.safetensors")
-    if DOWNLOAD_REF2V:
+    if DOWNLOAD_REF2V or DOWNLOAD_CONTROLNET:
         files += [
             "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
             "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
         ]
+    CONTROLNET_PATCH = None
     if DOWNLOAD_CONTROLNET:
         from huggingface_hub import list_repo_files
         repo_files = list_repo_files(repo)
@@ -220,6 +222,7 @@ def _():
             or ["model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors"]
         )
         files.append(cn_pick[0])
+        CONTROLNET_PATCH = os.path.basename(cn_pick[0])
     started = time.time()
     for name in files:
         t = time.time()
@@ -238,7 +241,7 @@ PATCH = '''def walk(value):
         for item in value:
             yield from walk(item)
 
-def make_quality(workflow, *, megapixels=0.98, fp16_vae=True):
+def make_quality(workflow, *, megapixels=0.98, fp16_vae=True, aspect=None, controlnet_patch=None):
     """公式テンプレートを画質重視に書き換える。書き換えた内容を文字列のリストで返す（何も変えられなければ空）。"""
     notes = []
     nodes = list(walk(workflow))
@@ -248,10 +251,22 @@ def make_quality(workflow, *, megapixels=0.98, fp16_vae=True):
         if not isinstance(values, list):
             continue
         if node.get("type") == "ResolutionSelector":
+            if aspect is not None and values and isinstance(values[0], str) and values[0] != aspect:
+                values[0] = aspect
+                notes.append(f"画面比: {aspect}")
             for i, value in enumerate(values):  # 解像度の広さ（メガピクセル）。既定は下見向けの 0.4
                 if isinstance(value, float) and 0.05 < value < megapixels:
                     values[i] = megapixels
-                    notes.append(f"解像度: {value} → {megapixels} メガピクセル（16:9 なら 1344×768）")
+                    notes.append(f"解像度: {value} → {megapixels} メガピクセル")
+        if controlnet_patch and node.get("type") == "ModelPatchLoader" and values:
+            previous = values[0]
+            if isinstance(previous, str) and "minimax_h3_fun_controlnet_union" in previous and previous != controlnet_patch:
+                values[0] = controlnet_patch
+                for model in node.get("properties", {}).get("models", []):
+                    for key in ("name", "url"):
+                        if isinstance(model.get(key), str):
+                            model[key] = model[key].replace(previous, controlnet_patch)
+                notes.append(f"ControlNet: {controlnet_patch}")
         if is_r2v and node.get("type") == "BasicScheduler":
             if values and values[0] == "simple":
                 values[0] = "beta"
@@ -269,10 +284,73 @@ def make_quality(workflow, *, megapixels=0.98, fp16_vae=True):
                                     if isinstance(model.get(k), str) and "minimax_h3_video_vae_int8_convrot.safetensors" in model[k]:
                                         model[k] = model[k].replace("minimax_h3_video_vae_int8_convrot.safetensors", "minimax_h3_video_vae_fp16.safetensors")
     return notes
+
+
+def connect_preprocessed_guide(workflow):
+    """公式ポーズ版を複製したグラフから抽出器を外し、書き出し済みの動きガイドを直結する。"""
+    nodes, links = workflow.get("nodes", []), workflow.get("links", [])
+    if not links or not all(isinstance(item, list) and len(item) == 6 for item in links):
+        return False
+    by_type = {node["type"]: node for node in nodes}
+    source = by_type.get("GetVideoComponents")
+    control = by_type.get("MiniMaxH3FunControlNetApply")
+    image_size = by_type.get("GetImageSize")
+    reference = by_type.get("MiniMaxH3ReferenceToVideo")
+    if not (source and control and image_size and reference):
+        return False
+
+    def input_link(node, name):
+        port = next((port for port in node.get("inputs", []) if port["name"] == name), {})
+        return next((item for item in links if item[0] == port.get("link")), None)
+
+    guide_link = input_link(control, "control_video")
+    length_link = input_link(reference, "length")
+    size_link = input_link(image_size, "image")
+    source_slot = next((i for i, port in enumerate(source["outputs"]) if port["type"] == "IMAGE"), None)
+    length_slot = next((i for i, port in enumerate(image_size["outputs"]) if port["name"] == "batch_size"), None)
+    definitions = workflow.get("definitions", {})
+    pose_types = {g["id"] for g in definitions.get("subgraphs", []) if any(n["type"] == "SDPoseKeypointExtractor" for n in g["nodes"])}
+    if not (guide_link and length_link and size_link and pose_types) or source_slot is None or length_slot is None:
+        return False
+    if size_link[1:3] != [source["id"], source_slot]:
+        return False
+    removed = {n["id"] for n in nodes if n["type"] in pose_types}
+    upstream = next((node for node in nodes if node["id"] == guide_link[1]), {})
+    if upstream.get("type") == "PreviewImage":
+        preview_link = input_link(upstream, "images")
+        if preview_link and preview_link[1] in removed:
+            removed.add(upstream["id"])
+    if guide_link[1] not in removed:
+        return False
+    source["mode"] = image_size["mode"] = 0
+    guide_link[1:3] = [source["id"], source_slot]
+    length_link[1:3] = [image_size["id"], length_slot]
+    links[:] = [item for item in links if item[1] not in removed and item[3] not in removed]
+    nodes[:] = [node for node in nodes if node["id"] not in removed]
+    outputs = {}
+    kept_links = {item[0] for item in links}
+    for link_id, origin, slot, *_ in links:
+        outputs.setdefault((origin, slot), []).append(link_id)
+    for node in nodes:
+        for port in node.get("inputs", []):
+            if port.get("link") not in kept_links:
+                port["link"] = None
+        for slot, port in enumerate(node.get("outputs", [])):
+            port["links"] = outputs.get((node["id"], slot), [])
+    definitions["subgraphs"] = [g for g in definitions["subgraphs"] if g["id"] not in pose_types]
+    load_video = by_type.get("LoadVideo")
+    if load_video and load_video.get("widgets_values"):
+        load_video["widgets_values"][0] = ""
+        load_video["title"] = "書き出し済みの 24 fps ガイドを選択"
+    for node in nodes:
+        if node["type"] == "MarkdownNote" and any("SDPose" in str(value) for value in node.get("widgets_values", [])):
+            node["widgets_values"] = ["書き出し済みの深度・線画・ポーズ動画を読み込みます。24 fps・17n+5 フレーム（124、141 など）に揃えてください。ガイドのフレーム数が生成尺になります。"]
+    return True
 '''
 
 WORKFLOWS = '''@guarded("ワークフローの準備")
 def _():
+    import copy
     import re, site
     def _comfy_version():
         for p in (f"{COMFY}/comfyui_version.py", f"{COMFY}/pyproject.toml"):
@@ -317,20 +395,28 @@ def _():
         if "multiframe" in name:
             min_ver = (0, 34, 0)
         elif "controlnet" in name:
-            raw_txt = json.dumps(workflow, ensure_ascii=False)
-            min_ver = (0, 38, 0) if "2.0" in raw_txt else (0, 35, 0)
+            selected_patch = CONTROLNET_PATCH or json.dumps(workflow, ensure_ascii=False)
+            min_ver = (0, 38, 0) if "union_2.0" in selected_patch else (0, 35, 0)
         if min_ver and ver is not None and ver < min_ver:
             print(f"警告: {name} は ComfyUI {'.'.join(map(str, min_ver))} 以降が必要です（現在 {'.'.join(map(str, ver))}）。このテンプレートは開かずスキップします。")
             continue
         title = name.replace("video_minimax_h3_", "H3_").replace(".json", "")
         shutil.copyfile(path, f"{WORKFLOW_DIR}/{title}_公式そのまま.json")
-        notes = make_quality(workflow, fp16_vae=HIGH_PRECISION_VAE)
+        notes = make_quality(workflow, fp16_vae=HIGH_PRECISION_VAE, aspect=OUTPUT_ASPECT, controlnet_patch=CONTROLNET_PATCH)
         if notes:
             with open(f"{WORKFLOW_DIR}/{title}_高画質.json", "w", encoding="utf-8") as fh:
                 json.dump(workflow, fh, ensure_ascii=False)
             print(f"{title}_高画質: " + " / ".join(dict.fromkeys(notes)))
         else:
             print(f"{title}: 自動で書き換えられませんでした。画面で解像度を 1344×768 に変えてください。")
+        if "controlnet" in name and DOWNLOAD_CONTROLNET:
+            guide_workflow = copy.deepcopy(workflow)
+            if connect_preprocessed_guide(guide_workflow):
+                with open(f"{WORKFLOW_DIR}/H3_fun_controlnet_guide_高画質.json", "w", encoding="utf-8") as fh:
+                    json.dump(guide_workflow, fh, ensure_ascii=False)
+                print("H3_fun_controlnet_guide_高画質: 書き出し済みの深度・ポーズ・線画動画を直結")
+            else:
+                print("ガイド版の自動配線に未対応のテンプレートです。Get Video Components の images → control_video を接続してください。")
     print("画面の左の「ワークフロー」から開けます。")
 '''
 
@@ -480,7 +566,8 @@ USAGE = """## 使い方（ComfyUI の画面）
    - **レベル A（風景・群衆など）**: **`H3_t2v_高画質`**（プロンプトのみ）
    - **レベル B（人物・衣装・歌）**: **`H3_r2v_高画質`**（セル 0 で `DOWNLOAD_REF2V = True`、`refs/` のバストアップを使用）
    - **レベル C（始点＋終点／途中コマ固定）**: 始点＋終点は **`H3_i2v_高画質`**、途中も固定するなら **`H3_multiframe_reference_高画質`**（`DOWNLOAD_REF2V = True`。24fps で秒×24 がフレーム番号、5 秒なら 124 フレーム以内。ガイド画像は `<Picture N>` にも渡す）
-   - **レベル D（カメラ軌道・体の動きを深度/線画/ポーズ動画で制御）**: **`H3_fun_controlnet_union_高画質`**（セル 0 で `DOWNLOAD_CONTROLNET = True`、`guidance_scale` は `1.0`、ずれたときだけ ControlNet の `strength` を上げる）
+   - **レベル D（カメラ軌道・体の動きを画で制御）**: セル 0 で `DOWNLOAD_CONTROLNET = True`。Blender などで書き出した深度・線画・ポーズは **`H3_fun_controlnet_guide_高画質`** の `Load Video` で選ぶ。SDPose で実写からポーズを抽出する場合は **`H3_fun_controlnet_union_高画質`** を使い、公式手順にある SDPose 本体と人物検出器の2モデルを別途用意する。
+   - ガイド版は動画のフレーム数を生成尺に使う。ガイドを 24 fps・17n+5 フレーム（124、141 など）、出力と同じ縦横比にし、`strength = 1.0` から比較する。動きがずれるときだけ強度や制御方法を見直す。
 2. プロンプトは **MiniMax H3 公式の 3 ブロック形式**で書くと、画質・顔の一致・音の同期が大きく安定する（短い 1 文だけだと崩れやすい）：
    ```text
    integrated_multimodal_description: [Shot 1] （場面全体・<Picture 1> の人物や動き・カメラの動き。セリフや歌は <d>[Japanese] せりふ</d> で囲む）
@@ -490,9 +577,11 @@ USAGE = """## 使い方（ComfyUI の画面）
    ```
    - 画面に文字を出したいときだけ `"文字"` と二重引用符で囲み、話し声・歌は `<d>[Japanese] ... </d>` を使う。
    - 顔が画面内で小さすぎると溶けやすいため、主役ショットはバストアップ〜ミディアムショット中心にする。
+   - 同じ人物のカットには、現場の髪型・衣装・照明を揃えた正面と斜めの参照を入れる。両目の視線先と、息継ぎなどで両目が短く閉じて開く時刻を演出に書く。
+   - 同じ場面の継ぎ目を合わせる必要がある場合は、レベル C の `MiniMaxH3AddGuide` で、前カットの確認済みのコマを次の開始（フレーム 0）に使う。本人の参照も保持し、持ち帰り後に `bin/studio review` と `bin/studio inspect VIDEO --at SECONDS` で継ぎ目と目元を確認する。
 3. 長さ（duration）は 5 秒前後、ステップ数は 20〜25、**turbo_mode はオフのまま**にする（構図の下見だけ Turbo を使う手はある）。
-4. 右上の「実行」を押す。できた動画は Google ドライブの作業フォルダ `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips`（`PROJECT_PATH` が空のときは `test/clips`）に入る。完成品だけを `本多ミュージアム/` に並べる。
-5. 終わったら、すぐ下の「5. 見張り」セルの停止ボタンを押すか、「ランタイム → ランタイムを接続解除して削除」で必ず止める。
+4. 右上の「実行」を押す。`USE_DRIVE = True` の場合はドライブの作業フォルダ `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips`（`PROJECT_PATH` が空なら `test/clips`）に保存する。ローカル限定案件はセル0で `USE_DRIVE = False` にし、`/content/ComfyUI/output/` 配下から Mac に持ち帰る。
+5. 次のカットを続けて生成する間は同じランタイムを使う。予定分の保存や持ち帰りを確認したら、すぐ下の「5. 見張り」セルの停止ボタンを押すか、「ランタイム → ランタイムを接続解除して削除」で止める。
 
 うまくいかないとき:
 
@@ -511,7 +600,7 @@ def notebook() -> dict:
 
     cells = [
         text(HEADER),
-        text("## 0. 設定と環境の確認\n\nA100（か L4）でないとき、ディスクが足りないときは、ここで止まる。"),
+        text("## 0. 設定と環境の確認\n\nG4・A100・L4 のいずれでもないときや、ディスクが足りないときは、ここで止まる。"),
         code(SETUP),
         text("## 1. ComfyUI を入れる\n\n公式の ComfyUI だけを入れる。追加ノードは入れない（MiniMax H3 は本体が対応している）。"),
         code(INSTALL),
@@ -584,6 +673,24 @@ def check() -> None:
     ns["make_quality"](guide_wf)
     assert guide_wf["nodes"][1]["widgets_values"] == [36, 1.0], "Add Guide のフレーム番号は触らない"
 
+    guide_template = {
+        "nodes": [
+            {"id": 1, "type": "GetVideoComponents", "mode": 4, "outputs": [{"type": "IMAGE", "links": [10]}]},
+            {"id": 2, "type": "GetImageSize", "mode": 4, "inputs": [{"name": "image", "link": 10}], "outputs": [{"name": "batch_size", "links": []}]},
+            {"id": 3, "type": "pose-subgraph", "outputs": [{"type": "IMAGE", "links": [11]}]},
+            {"id": 4, "type": "PreviewImage", "inputs": [{"name": "images", "link": 11}], "outputs": [{"type": "IMAGE", "links": [12]}]},
+            {"id": 5, "type": "MiniMaxH3FunControlNetApply", "inputs": [{"name": "control_video", "link": 12}]},
+            {"id": 6, "type": "ComfyMathExpression", "outputs": [{"type": "INT", "links": [13]}]},
+            {"id": 7, "type": "MiniMaxH3ReferenceToVideo", "inputs": [{"name": "length", "link": 13}]},
+        ],
+        "links": [[10, 1, 0, 2, 0, "IMAGE"], [11, 3, 0, 4, 0, "IMAGE"], [12, 4, 0, 5, 0, "IMAGE"], [13, 6, 0, 7, 0, "INT"]],
+        "definitions": {"subgraphs": [{"id": "pose-subgraph", "nodes": [{"type": "SDPoseKeypointExtractor"}]}]},
+    }
+    assert ns["connect_preprocessed_guide"](guide_template)
+    assert guide_template["links"] == [[10, 1, 0, 2, 0, "IMAGE"], [12, 1, 0, 5, 0, "IMAGE"], [13, 2, 0, 7, 0, "INT"]]
+    assert all(node["mode"] == 0 for node in guide_template["nodes"] if node["id"] in (1, 2))
+    assert not guide_template["definitions"]["subgraphs"]
+
     # WATCH セルの安全停止シミュレーション（API 連続エラー時・アイドル超過時・最大時間超過時）
     class _FakeServer:
         def poll(self):
@@ -600,20 +707,28 @@ def check() -> None:
         def sleep(self, sec):
             self.now += self.step
 
+    def two_jobs(path):
+        tick = (ft.now - start) // 30
+        if path == "/queue":
+            return {"queue_running": [1] if tick in (1, 2, 5, 6) else []}
+        return {n: {} for n in range(int(tick >= 3) + int(tick >= 7))}
+
     for label, api_fn, step, expect in (
         ("api_error", lambda _p: (_ for _ in ()).throw(RuntimeError("timeout")), 30.0, "連続"),
         ("idle", lambda p: {"queue_running": [], "queue_pending": []} if p == "/queue" else {}, 600.0, "何も生成していません"),
         ("max_hours", lambda p: {"queue_running": [1], "queue_pending": []} if p == "/queue" else {}, 3600.0, "超えました"),
+        ("same_session", two_jobs, 30.0, "何も生成していません"),
     ):
         stopped: list[str] = []
         ft = _FakeTime(step=step)
+        start = ft.now
         env = {
             "time": ft,
             "os": __import__("os"),
             "glob": __import__("glob"),
             "server": _FakeServer(),
             "api": api_fn,
-            "STARTED": ft.now,
+            "STARTED": start,
             "IDLE_MINUTES": 20,
             "MAX_HOURS": 3,
             "OUTPUT_DIR": "/nonexistent_live3d_test",
@@ -623,6 +738,8 @@ def check() -> None:
         }
         exec(WATCH, env)
         assert len(stopped) == 1 and expect in stopped[0], f"{label}: {stopped}"
+        if label == "same_session":
+            assert ft.now == start + 7 * 30 + 20 * 60, "2 本目の完了から無操作時間を数える"
 
     print("検査: すべて通過")
 

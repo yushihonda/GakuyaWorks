@@ -12,7 +12,7 @@ Colab 上の公式 ComfyUI（0.46.0+）＋ MiniMax-H3 と、ローカルの `bin
 - **公式 ComfyUI 本体＋公式テンプレート＋Comfy-Org 配布モデルのみ使う。**
   - サードパーティの高速化・キャッシュ・統合系カスタムノード（SageAttention / Spectrum / Easy 系等）、FILM / RIFE のコマ補間、MiniMax 有料 API ノードは入れない（MiniMax-H3 はネイティブ 24fps）。
   - 量子化は `int8_convrot` 本体 + `fp16` Video VAE + `nvfp4_awq` Qwen3-VL を標準とする（`fp8_scaled` はフォールバック用途のみ）。
-  - 制御レベル別の取得フラグ: **レベル B・C は `DOWNLOAD_REF2V = True`**、**レベル D（Fun ControlNet Union）がある回だけ `DOWNLOAD_CONTROLNET = True`** にする（レベル D では `guidance_scale = 1.0`、ずれたときだけ ControlNet の `strength` を上げる）。
+  - 制御レベル別の取得フラグ: **レベル B・C は `DOWNLOAD_REF2V = True`**、**レベル D（Fun ControlNet Union）がある回だけ `DOWNLOAD_CONTROLNET = True`** にする。レベル D は Ref2VA も取得する。書き出し済みの深度・線画・ポーズは `H3_fun_controlnet_guide_高画質` に渡し、強度 1.0 で効果を比較する。
   - ComfyUI バージョン要件: マルチフレームは `0.34.0` 以降、ControlNet は `0.35.0` 以降（Union 2.0 は `0.38.0` 以降）。版が足りなければそのテンプレートは開かず報告する。
 - **ノートブック修正は必ず `colab/make_notebook.py` から行う。**
   - 直接 `.ipynb` を編集せず、`python3 colab/make_notebook.py` で `--check` 通過後に書き出す。
@@ -25,6 +25,7 @@ Colab 上の公式 ComfyUI（0.46.0+）＋ MiniMax-H3 と、ローカルの `bin
    - `bin/studio new <ジャンル>/<名前>` でプロジェクト作成
    - `brief.md` に 5〜10 ショット分の公式 3 ブロックプロンプトを先に書き切る（`minimax-h3-prompting` スキル参照）
    - R2V / I2V の参照画像は正立化・クロップして `refs/` に用意し、ドライブ運用なら事前に `Colab Notebooks/Live3D_work/projects/<ジャンル>/<名前>/refs/` へ配置
+   - 同じ人物の寄りが続く場合は、髪型・衣装・照明を揃えた正面と斜めの参照を用意し、継ぎ目の前後で顔と前髪が合う位置を決める。視線先を演出表に記し、まばたきは息継ぎや間の動きとして指定する。
 2. **起動とプリフライト確認（`colab-operator` スキルと併用）**:
    - 開始前に必ず残ユニット（`colab usage` または Colab 右上「リソース」）と消費レートを控える
    - ComfyUI 起動後、以下を確認する：
@@ -37,7 +38,7 @@ Colab 上の公式 ComfyUI（0.46.0+）＋ MiniMax-H3 と、ローカルの `bin
    - 1 セッションで複数ショットまとめて生成し、終わったら即停止する（毎回のモデル取得 5〜8 分のロスを減らす）
 4. **終了時の 3 点停止確認（絶対遵守）**:
    - ① ランタイムを接続解除して削除（CLI なら `colab stop -s <name>`）
-   - ② 「ランタイム → セッションの管理」（CLI なら `colab sessions`）で **0 件** を確認
+   - ② 「ランタイム → セッションの管理」（CLI なら `colab sessions`）で **自分のセッションの終了** を確認
    - ③ 自動再接続を防ぐため Colab ノートブックタブを閉じる
 
 ## 3. ローカル持ち帰り → 検品 → 結合 → レビュー
@@ -48,6 +49,8 @@ colab download -s <セッション名> /content/ComfyUI/output/<file>.mp4 projec
 
 # 2. 単体検品（仕様表示＋6コマ確認シート生成）→ 必ず画像を自分の目で開いて破綻チェック
 bin/studio inspect projects/<ジャンル>/<名前>/clips/<shot>.mp4 --count 6
+# 顔や目元に違和感がある時刻の前後を連続コマで確認
+bin/studio inspect projects/<ジャンル>/<名前>/clips/<shot>.mp4 --at 2.250
 
 # 3. assets.toml に出所（モデル・ワークフロー・シード・生成日）を記録
 
@@ -85,4 +88,4 @@ rm -f /tmp/YYYYMMDD_<名前>.mp4
 | サンプリング開始直前に OOM | テキストエンコーダ（Qwen3-VL）解放前に拡散モデル読込が重なる | 解像度を 0.4 MP へ下げるか長さを 5 秒以下に抑える。L4 で頻発する場合は A100 に変更 |
 | `SaveVideo.execute() missing ... 'format'` | ComfyUI 0.46.0 の `COMFY_DYNAMICCOMBO_V3` 引数不足 | UI 上の公式テンプレートを使う。API 自動実行時は `/object_info/SaveVideo` で確認するか `SaveImage` + `ffmpeg` へフォールバック |
 | `keep_audio = true` なのに QC で音声なし注意 | 生成動画に音声トラックがない（軽量別モデル使用等） | MiniMax-H3 の Audio VAE 出力を確認するか、ローカル音源を使う場合は `keep_audio = false` にして `[audio] bgm` で指定 |
-| 停止したはずの Colab が動いている | ノートブックタブ復帰による自動再接続 | 必ず「セッションの管理」で 0 件確認＋タブを閉じる（本番は `colab` CLI 運用を推奨） |
+| 停止したはずの Colab が動いている | ノートブックタブ復帰による自動再接続 | 「セッションの管理」で自分のセッションの終了を確認して、そのタブを閉じる |

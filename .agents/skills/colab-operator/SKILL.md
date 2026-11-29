@@ -15,8 +15,9 @@ Google 公式の `colab` CLI（`google-colab-cli`）を使って、ブラウザ�
 2. **`--gpu` のスペルミス厳禁（重大な罠）**
    - `colab new` に認識されない `--gpu` 値を渡すと、サイレントに **A100 へフォールバック** する仕様がある。
    - 必ず正式名（`T4`, `L4`, `A100` のいずれか）を厳密に指定し、常に `-s <セッション名>` を付ける。
-3. **使い終わったら（エラー時・中断時含む）必ず `colab stop -s <セッション名>`**
-   - 停止後に `colab sessions` でアクティブセッションが 0 件であることを確認する。
+3. **同じ案件で続けて生成する間は専用セッションを維持し、予定分の保存後に `colab stop -s <セッション名>`**
+   - 長い確認待ちや作業中断、復旧できないエラーの場合も、自分の専用セッションは停止する。
+   - 停止後に `colab sessions` で自分のセッションが消えたことを確認する。
    - 単発スクリプト実行には、終了・エラー時に自動解放する `colab run --gpu <GPU> script.py` を優先する（`--keep` は付けない）。
 4. **対話コマンドをエージェントから直接叩かない**
    - `colab repl`、引数なしの `colab ssh`、`colab auth`、`colab drivemount` は TTY 対話が必要なためエージェントからは実行しない。
@@ -55,14 +56,14 @@ colab url -s live3d
 colab ls -s live3d /content/ComfyUI/output
 colab download -s live3d /content/ComfyUI/output/scene01.mp4 projects/live/mori-yokohama-arena/clips/scene01.mp4
 
-# 6. 必ず停止＆0件確認
+# 6. 予定分の保存後に停止し、自分のセッションが消えたことを確認
 colab stop -s live3d
 colab sessions
 ```
 
 ## リカバリー・実機運用の注意点
 
-- **`colab new` の無応答ハング対策**：`--gpu G4` 等が 60〜90 秒以上無応答のまま止まることがある。無理に待ち続けずタスクを中断し、`colab sessions` でゾンビセッションが立っていないこと（0 件）を確認してから `--gpu A100` / `--gpu L4` へ切り替える。
+- **`colab new` の無応答ハング対策**：`--gpu G4` 等が 60〜90 秒以上無応答のまま止まることがある。作成コマンドを中断し、`colab sessions` で今回のセッションが割り当てられていないことを確認してから `--gpu A100` / `--gpu L4` へ切り替える。
 - **ファイル転送と `exec` の分離**：複数素材は 1 つの `.tar.gz` / `.tar` にまとめて単発 `upload` / `download` し、`upload` と `exec` は並列実行しない（WebSocket 切断防止）。
 - **`colab exec` の引数**：インライン `-c` オプションはないため、常にスクリプトファイルを `-f /path/to/script.py` と `--timeout 300` 以上（推論時は `1200` 以上）を付けて実行する。
 - 実行中にセッションが切れた（404 / Session not found）場合は `colab sessions` で掃除してから作り直す。

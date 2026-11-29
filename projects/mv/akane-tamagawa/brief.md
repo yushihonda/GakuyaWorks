@@ -34,9 +34,11 @@
 
 初回生成は正面護岸と斜め45度川辺の2枚を使う。採用版では Round 2 で `tama_02_river` と `tama_04_finale` を再生成し、寄りから始まるカットへ差し替えた。Round 2 の独立レビューは 8.4/10。最終書き出しで映像は373フレームだった。
 
-Round 2 は [run_akane_tamagawa_r2_fix2.py](../../../colab/cli_scripts/run_akane_tamagawa_r2_fix2.py) で作る。`akane_tamagawa_r2_bundle.tar.gz` のルートに `akane_tamagawa_source_full.wav`、`ComfyUI/input/` に以下の4枚を入れ、音声用の設定とは別の動画用ランタイムで使う。
+Round 2 は [run_akane_tamagawa_r2_fix2.py](../../../colab/cli_scripts/run_akane_tamagawa_r2_fix2.py) で作る。[README の一時フォルダの手順](../../../README.md#codex-から専用セッションで生成する多摩川-mv-の-audiolock-例)で `audio/source_full.wav` と `refs/` の4枚を集める。アーカイブ名は `akane_tamagawa_r2_bundle.tar.gz`、中身はルートの `akane_tamagawa_source_full.wav` と `ComfyUI/input/` の画像4枚。動画用ランタイムの `/content/akane_tamagawa_r2_bundle.tar.gz` に転送する。
 
 - `tama_02_river` は `tamagawa_ref_cu_river.jpg` と `tamagawa_ref_front.jpg`
 - `tama_04_finale` は `tamagawa_ref_cu_front.jpg` と `tamagawa_ref_3q.jpg`
 
 `/content/akane_tamagawa_r2_out/` から2本を持ち帰り、案件の `clips/` に置く。最終カットの設定尺は末尾のフレーム調整を含めて 3.55 秒。
+
+ローカルのBlenderプレビュー検証では24fps・373コマに合わせて、川辺のカットを106コマ、最後のカットを81コマで扱った。再確認には `output/mv/akane-tamagawa/regeneration-Na1Pvb/` の `tamagawa_previs_review.blend`、`tamagawa_previs_review.mp4`、`tamagawa_walk_depth_refined.mp4`、`takes.json` を使う。
