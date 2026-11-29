@@ -21,37 +21,56 @@
 ### 手順
 
 1. Colab で右上のアカウントが利用したい Google アカウント（Google Pro 等のサブスク加入済み）であることを確認する。
-2. 「ランタイム → ランタイムのタイプを変更」で **A100 GPU**（空きがなければ **L4**）を選ぶ（T4 では動かない）。
+2. 「ランタイム → ランタイムのタイプを変更」で **G4 または A100 GPU**（空きがなければ **L4**）を選ぶ（T4 では動かない）。
 3. 右上の「リソース」で、**残りのコンピューティング ユニット**と消費レートを確認する。
-4. セルを上から実行し（Google ドライブ接続を許可）、「4. ComfyUI を起動する」の **「▶ ComfyUI を開く」** を押す。
+4. セル0で保存先を選ぶ。ローカル限定案件は `USE_DRIVE = False` にする。セルを上から実行し、「4. ComfyUI を起動する」の **「▶ ComfyUI を開く」** を押す。
 5. 左の「ワークフロー」から制御レベルに合う高画質版を開いて生成する：
    - **A（風景・群衆）**: `H3_t2v_高画質`
    - **B（人物・衣装・歌）**: `H3_r2v_高画質`（`DOWNLOAD_REF2V = True`）
    - **C（始点＋終点／途中コマ固定）**: `H3_i2v_高画質` / `H3_multiframe_reference_高画質`（`DOWNLOAD_REF2V = True`）
-   - **D（深度・線画・ポーズ動画制御）**: `H3_fun_controlnet_union_高画質`（`DOWNLOAD_CONTROLNET = True`、`guidance_scale = 1.0`）
-6. できた途中素材（生成クリップ）は Google ドライブの作業用 `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips` に保存し、ローカルで完成動画（`-q final`）を書き出したら **必ず Google ドライブの `本多ミュージアム / 本番動画 or 検証動画 / <案件・企画フォルダ> / YYYYMMDD_<動画名>.mp4`** へ保存する（ローカル限定案件を除く）。
-7. **使い終わったら必ずランタイムを「接続解除して削除」する**（最後の監視セルでも無操作 20 分／最大 3 時間／API 応答不能時に自動停止する）。
+   - **D（深度・線画・ポーズ動画制御）**: `H3_fun_controlnet_guide_高画質`（`DOWNLOAD_CONTROLNET = True`）。実写から SDPose でポーズを抽出する場合は、公式手順の追加モデルを準備し `H3_fun_controlnet_union_高画質` を使う。
+6. ドライブを使う案件は、生成クリップを `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips` に保存する。完成動画（`-q final`）は **`本多ミュージアム / 本番動画 or 検証動画 / <案件・企画フォルダ> / YYYYMMDD_<動画名>.mp4`** へ保存する。ローカル限定案件は Colab の `/content/ComfyUI/output/` 配下からクリップを直接持ち帰り、Mac で書き出す。
+7. 同じ案件で続けて生成する間はランタイムを維持し、予定分を保存してから「接続解除して削除」する。最後の監視セルは無操作20分・起動3時間・API応答不能時に自動停止する。
 
 ### 方針・安全策（課金防止・画質優先）
 
 - **追加課金しない**: プランに付属するコンピューティング ユニットの範囲内だけを使う。Pay As You Go（追加購入）や上位プラン変更には進まない。使わないときは必ずランタイムを接続解除して削除する。
 - **自動停止ガード**: 準備の途中失敗時（`@guarded`）、無操作 20 分、起動から 3 時間経過、または ComfyUI API が 10 回連続（約 5 分）応答不能になった場合、`runtime.unassign()` でランタイムを自動停止する。
-- **画質優先設定**: 解像度 1344×768（0.98 メガピクセル）、長さ 5 秒前後、20〜25 ステップ、Turbo オフ、fp16 Video VAE（`HIGH_PRECISION_VAE = True`）、キャッシュ／高速化追加ノード不使用。公式テンプレート（864×480）を自動で高画質版へ書き換える。
+- **画質優先設定**: 標準解像度は横 1344×768、縦 768×1344。セル0の `OUTPUT_ASPECT` を揃える。長さ5秒前後、20〜25ステップ、Turboオフ、fp16 Video VAE（`HIGH_PRECISION_VAE = True`）で、キャッシュ／高速化追加ノードは使用しない。
 - **構成**: 公式 ComfyUI 本体 + Comfy-Org 配布モデル + 公式テンプレートのみ使用。モデルは毎回ランタイム側に取得し、ドライブには出力動画とワークフローだけを残す。
 - **アクセス保護**: 既定では Colab 内蔵プロキシ（`serve_kernel_port_as_window`）で開くため、自分の Google アカウントでログインしたブラウザからのみアクセス可能。
 - **ライセンス（MiniMax H3 Community License）**: 日本は対象地域（EU・英国・韓国・米国では使用不可）。公開時は AI 生成であることを明示する。商用利用の条件は利用前に原文を確認する。
 
 構成の参考: [kjranyone/colab-comfy-a100-template](https://github.com/kjranyone/colab-comfy-a100-template)、[dseditor/minimax-h3-colab](https://github.com/dseditor/minimax-h3-colab)、[ComfyUI 公式手順](https://docs.comfy.org/tutorials/video/minimax/minimax-h3)（前の 2 つはライセンス表記がないためコードは写していません）。
 
-### Codex から専用セッションで生成する（多摩川 MV の AudioLock 例）
+### Blender で動きを決めて H3 に渡す
 
-`output/codex-live3d/akane-tamagawa-*/` に、Colab 用セットアップ・生成スクリプトと、Mac 用の `bin/studio`・案件設定をまとめる。`akane_tamagawa_bundle.tar.gz` では `tamagawa_ref_front.jpg` と `tamagawa_ref_3q.jpg` を `ComfyUI/input/` に、`audio/source_full.wav` を `akane_tamagawa_source_full.wav` として格納する。Colab 側の生成スクリプトがアーカイブを `/content` に展開する。
+寄り・回り込み・切り返しなど、カメラの軌道と背景の動きが重要なカットは Blender か `bin/blockout` で先に確認します。Blender では動き出し、緩急、停止位置までキーフレームで決めます。24 fps、出力と同じ縦横比で、1カットを124フレーム（約5.17秒）から試します。振付や手足の位置が優先ならポーズ動画を使い、顔や衣装は参照画像で指定します。
 
-実行前に、用意した作業フォルダの実際のパスを `run_dir` に設定し、ローカルを確認する。
+カメラを設定した `.blend` から、下のコマンドで前方を白、遠方を黒に固定した深度動画を書き出せます。`--near` と `--far` はシーン内の距離に合わせ、全フレームで同じ値にします。元の `.blend` は保存せず、深度動画は無音で出力します。Blender 4.5 LTS と FFmpeg を使います。
 
 ```bash
-run_dir="$PWD/output/codex-live3d/akane-tamagawa-XXXXXXXX"
-(cd "$run_dir" && shasum -a 256 -c SHA256SUMS && PYTHONDONTWRITEBYTECODE=1 bin/studio check)
+"/Applications/Blender.app/Contents/MacOS/Blender" --background shot.blend \
+  --python-exit-code 1 --python tools/blender_h3_depth.py -- \
+  --near 3 --far 13 --frames 124 --out shot_depth.mp4
+```
+
+Colab セル0で `DOWNLOAD_CONTROLNET = True` を選び、`H3_fun_controlnet_guide_高画質` に深度動画を読み込みます。生成尺はガイドのフレーム数に連動します。ガイドは24 fps・17n+5フレームに揃え、強度1.0から始めます。ガイドなし版と比べる場合は、シード・参照画像・プロンプト・出力設定を揃え、動きの始まりと止まり、背景の視差、被写体の形や質感を見比べます。[ComfyUI 公式 ControlNet の手順](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-fun-controlnet) · [3DプリビズをH3へのガイドに使うX投稿](https://x.com/cocktailpeanut/status/2112931544390123985)
+
+2026年11月29日に、Colab G4・ComfyUI 0.46.0・H3 Ref2VA・1344×768・124フレーム・20ステップ・Turboオフで、静物に回り込むショットを比較しました。ガイドなしは190秒、深度ガイドありは220秒でした。ガイドありは冒頭と末尾の静止に近づき、移動中の柱の位置もBlenderの計画に近づきました。台座の材質には差が出ました。顔・振付・口パクへの効果は個別に検証します。
+
+### Codex から専用セッションで生成する（多摩川 MV の AudioLock 例）
+
+Live3D のルートで `bin/studio check` を実行する。必要な入力だけを案件フォルダから一時フォルダにまとめる。Colab 側の生成スクリプトがアーカイブを `/content` に展開する。
+
+```bash
+bin/studio check
+project_dir="$PWD/projects/mv/akane-tamagawa"
+run_dir="$(mktemp -d -t live3d-tamagawa)"
+mkdir -p "$run_dir/ComfyUI/input"
+cp "$project_dir/refs/tamagawa_ref_front.jpg" "$project_dir/refs/tamagawa_ref_3q.jpg" "$run_dir/ComfyUI/input/"
+cp "$project_dir/audio/source_full.wav" "$run_dir/akane_tamagawa_source_full.wav"
+COPYFILE_DISABLE=1 tar -czf "$run_dir/akane_tamagawa_bundle.tar.gz" -C "$run_dir" ComfyUI/input akane_tamagawa_source_full.wav
 ```
 
 生成の指示を受けたら、Codex 専用のセッション名と CLI 状態ファイルを使う。同じアカウントを併用する場合は残ユニットと既存セッションを確認し、新規割り当ての枠を確保できない場合はその時点で待つ。追加購入は行わない。
@@ -71,24 +90,25 @@ codex_colab sessions
 ```
 
 ```bash
-codex_colab exec -s "$session" --timeout 1200 -f "$run_dir/colab/cli_scripts/setup_h3_audiolock.py" &&
+codex_colab exec -s "$session" --timeout 1200 -f colab/cli_scripts/setup_h3_audiolock.py &&
   codex_colab upload -s "$session" "$run_dir/akane_tamagawa_bundle.tar.gz" /content/akane_tamagawa_bundle.tar.gz
 ```
 
-最初は `tama_01_walk` を生成して持ち帰り、画と口パクを確認する。同様に `tama_02_river`、`tama_03_feel`、`tama_04_finale` を 1 カットずつ処理する。
+セットアップから全カットの転送まで同じ専用セッションを使う。次の例は4カットを1回の `exec` で処理する。短い先行確認が必要な場合は `--env ONLY_SHOTS=tama_01_walk` を付け、同じセッションで残りのカットを指定して続ける。
 
 ```bash
-shot=tama_01_walk
-clip="$run_dir/projects/mv/akane-tamagawa/clips/$shot.mp4"
-codex_colab exec -s "$session" --timeout 1200 --env "ONLY_SHOTS=$shot" \
-  -f "$run_dir/colab/cli_scripts/run_akane_tamagawa_h3_audiolock.py" &&
-  codex_colab download -s "$session" "/content/akane_tamagawa_out/$shot.mp4" "$clip" &&
-  "$run_dir/bin/studio" inspect "$clip"
+codex_colab exec -s "$session" --timeout 1200 \
+  -f colab/cli_scripts/run_akane_tamagawa_h3_audiolock.py
+mkdir -p "$run_dir/clips"
+for shot in tama_01_walk tama_02_river tama_03_feel tama_04_finale; do
+  clip="$run_dir/clips/$shot.mp4"
+  codex_colab download -s "$session" "/content/akane_tamagawa_out/$shot.mp4" "$clip" || break
+done
 ```
 
-作業終了・中断・エラー時は、自分で作成したセッションを `codex_colab stop -s "$session"` で停止する。`codex_colab sessions` で控えたエンドポイントが消えたことを確認する。Antigravity などが併走している場合は、そのセッションを維持する。
+予定したファイルが揃い、開けることを確認できたら `codex_colab stop -s "$session"` で停止する。長いレビュー待ち、中断、復旧できないエラーのときも自分のセッションを停止する。`codex_colab sessions` で対象セッションだけが消えたことを確認し、転送済みのファイルをローカルで検品する。セッションを使い回すことで、カットごとにモデルを取り直す時間とユニットを節約できる。[Google Colab のランタイム仕様](https://research.google.com/colaboratory/faq.html?hl=ja)
 
-4 カットが揃ったら `"$run_dir/bin/studio" build mv/akane-tamagawa -q final` で仕上げる。完成動画と品質検査結果の保存先は `$run_dir/output/mv/akane-tamagawa/final/`。この案件の納品はローカルで完結する。
+4 カットを検品し、採用したクリップを `$project_dir/clips/` に反映して `bin/studio build mv/akane-tamagawa -q final` で仕上げる。完成動画と品質検査結果は `output/mv/akane-tamagawa/final/` に保存する。この案件の納品はローカルで完結する。
 
 採用版の `tama_02_river` と `tama_04_finale` は [Round 2 スクリプト](colab/cli_scripts/run_akane_tamagawa_r2_fix2.py)で差し替えた。参照画像と対象カットは[案件の企画書](projects/mv/akane-tamagawa/brief.md)に記録している。
 
@@ -154,6 +174,7 @@ bin/studio check                               # 必要なツール（ffmpeg / f
 bin/studio list                                # ジャンルごとのプロジェクトとショット一覧
 bin/studio new live/my-video                   # テンプレートから新規プロジェクト作成（ジャンル分け）
 bin/studio inspect path/to/clip.mp4            # 生成動画1本の仕様確認と6コマ確認シート作成
+bin/studio inspect path/to/clip.mp4 --at 21.583 # 指定時刻前後を連続9コマで確認
 bin/studio shot live/my-video scene01          # 1ショットだけ取り込み・変換
 bin/studio build live/my-video                 # 下書き（半分の解像度）で最後まで結合＋自動QC
 bin/studio build live/my-video -q final        # 本番解像度で結合＋仕上げ＋自動QC
@@ -177,6 +198,35 @@ bin/studio review live/my-video                # レビュー用の画像シー�
 - **音（`[audio]`）**: 音量を -16 LUFS に正規化し、ナレーション中は BGM を自動でダッキング。`narration_src` がなければ macOS の日本語音声で読む。あるときはその WAV を 48 kHz に揃えて使う。歌は `bgm` に採用した WAV を置き、映像に焼き付いた音を消すショットは `keep_audio = false`。
 - **レビュー（`review`）**: 画像シートと依頼文を生成し、[AGENTS.md](AGENTS.md) の採点基準に沿って別コンテキストで独立採点。
 
+### 人物の連続性と目元
+
+1. 使う髪型・メイク・衣装・照明を合わせた正面と斜めの参照を用意します。元の本人写真と並べて、目元、頬、顎を先に確認します。同じ服を着た全身参照も、必要な引き画に使います。
+2. 同じ場面を分割するときは、継ぎ目で顔の向き・前髪・光・小道具が合うフレームを決めます。ズレが大きい場合は、確認済みの前カットの同時刻のコマを次カットの開始ガイドに使い、本人の参照も毎回入れます。継ぎ目から約1秒先まで再生し、前髪や小道具が途中で切り替わるように見えないか確認します。ガイドを増やす場合は、各画像で顔・光・小道具を揃え、短い同一範囲で効果を比較します。
+3. 視線を向ける相手や位置と、その視線を移す時刻を演出表に書きます。顔が見える長い場面では、息継ぎや間に両目が閉じて開く短いまばたきを指定します。連続コマで閉じ始めから開ききるまでを見て、セリフや歌の口元とは別の項目として確認します。
+4. `review` は各継ぎ目に `boundary_<id>.jpg` を作ります。フェードは開始・中間・終了を確認できます。通常再生で視線やまばたきに気づいたら `inspect --at` で指定時刻の前後を確認します。目元の確認は目視で行い、修正前と同じ時刻で口元や手振りへの影響も比較します。
+
+青い珊瑚礁の検証では、舞台用の参照と照明を揃えると本人らしさが上がりました。顔の輪郭ガイドだけを弱めた短尺比較では、顔の改善は小さく、口の開閉の一致が下がりました。ボーカル分離後の AudioLock は一部の口元を改善したものの、全区間の指標は同程度でした。開始と閉眼を別々のガイド画像で指定した試作では、継ぎ目はなじみ、直後に前髪とマイクの急変が出ました。閉じ始めから開ききるまで約0.55秒かかりました。Blender の深度は舞台・カメラ・大きな動作に使い、顔と目元は寄りのカットで確認します。連続する歌唱の継ぎ目をディゾルブする場合は、腕や顔の二重像が出ていないかも見ます。[ComfyUI のマルチフレーム参照](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-multiframe)
+
+開始ガイド1枚と演技指示で再生成した版では、顔・前髪・マイクが自然につながり、短い目の開閉も確認できました。まばたきの時刻は演出指定からずれたので、正確なタイミングが必要な場面は実際に出た時刻をコマで確認します。
+
+### 修正の比較と止めどき
+
+修正前や企画の参考として手元にある動画を、レビュー依頼に添えられます。X の投稿を参考にする場合は、企画書に投稿 URL と時刻、目標にする具体的な特徴を書きます。視聴できる手元の動画があれば `--reference` に指定できます。
+
+「動き出しや止まり方が場面に合うか」「企画で定めた音と画のタイミングが合うか」は共通の確認項目です。カメラのイージング、MV の音ハメ、3D 絵コンテなどの手法は、必要なカットだけ企画書に指定します。[えどさんの紹介投稿](https://x.com/edosan_ai/status/2126586948047573000) · [LottieFiles のモーション設計資料](https://github.com/LottieFiles/motion-design-skill)
+
+```bash
+bin/studio review live/my-video --previous path/to/previous.mp4 --reference path/to/reference.mp4
+```
+
+修正対象と前後のカットを、同じ場面や音の位置に合わせて見比べます。直した点と、維持したい人物の向き・表情・口パクなどを個別に記録します。総合点が上がっても、新たに視聴を損なう破綻が出た場合は不合格です。修正を続ける場合は、最重要の問題を一つ選び、変える要因と成功条件を先に決めます。
+
+総合 8 点以上、QC の NG が 0 件、企画の必須条件を満たし、重大な破綻がなければ完了です。参考動画の方が良く感じられるときは、企画に必要な差が具体的に残っているかを見ます。同じ方針で 2 回続けて改善が見えなければ、参照素材や動作制御、編集方法を見直します。3 回目でも基準に届かない場合は、残る差と次に試す手段をレビューに残します。
+
+### ローカルの作業ファイルを整理する
+
+完成動画、比較に使う前版・試聴サンプル、採用素材、編集できる `.blend`、出所・ライセンス、再生成に必要な設定と検証記録を保管します。作業完了後、書き出し済みのプレビュー連番、展開済みファイルと中身が一致する転送アーカイブ、現行手順と重複する作業コピーを整理できます。たとえば `output/rig-validation/` の人型リグ検証では、`.blend`、プレビューMP4、ガイド動画、ライセンス、元の配布ZIPから再確認できます。
+
 ## ディレクトリ構成
 
 ```
@@ -199,6 +249,7 @@ colab/
 bin/blockout                 3D プリビズ CLI 起動スクリプト（tools/blockout ラッパー）
 bin/studio                   ローカル編集・検査 CLI 起動スクリプト
 tools/blockout/              ブラウザ 3D ブロックアウトツール（shrimbly/blockout・MIT）
+tools/blender_h3_depth.py    Blender から H3 用の深度ガイド MP4 を書き出す
 studio/                      結合・音付け・QC・レビューの共通処理
   backends/                  clip / image の取り込み処理
 projects/

@@ -102,7 +102,7 @@ def cmd_review(args) -> int:
     project = load_project(args.project)
     plans = shots_mod.make_plans(project)
     qc_mod.run_qc(project, args.quality, plans)
-    review_mod.build_package(project, args.quality, plans)
+    review_mod.build_package(project, args.quality, plans, previous=args.previous, reference=args.reference)
     return 0
 
 
@@ -114,8 +114,8 @@ def cmd_inspect(args) -> int:
     res = run(
         [
             find_exe("ffprobe"), "-v", "error",
-            "-select_streams", "v:0",
-            "-show_entries", "stream=codec_name,width,height,r_frame_rate",
+            "-select_streams", "V:0",
+            "-show_entries", "stream=codec_name,width,height,r_frame_rate,duration",
             "-of", "json", video,
         ],
         capture=True,
@@ -127,14 +127,26 @@ def cmd_inspect(args) -> int:
     dur = probe_duration(video)
     audio_flag = "あり" if has_audio(video) else "なし"
     size_mb = video.stat().st_size / (1024 * 1024)
-    out = Path(args.out).expanduser().resolve() if args.out else video.with_name(f"{video.stem}_sheet.jpg")
-    media_mod.video_sheet(video, out, dur, count=args.count, cols=3, tile_width=480)
+    suffix = "_sheet" if args.at is None else f"_at_{args.at:.3f}s"
+    out = Path(args.out).expanduser().resolve() if args.out else video.with_name(f"{video.stem}{suffix}.jpg")
+    if out == video or (out.exists() and out.samefile(video)):
+        raise StudioError("確認シートには入力動画と別の出力先を指定してください")
+    if args.at is None:
+        count = args.count if args.count is not None else 6
+        media_mod.video_sheet(video, out, dur, count=count, cols=3, tile_width=480)
+        details = f"{count} コマ"
+    else:
+        track_duration = st.get("duration")
+        if track_duration and track_duration != "N/A":
+            dur = float(track_duration)
+        start = media_mod.video_window_sheet(video, out, args.at, None, dur)
+        details = f"{start:.3f}秒から連続9コマ。短い素材は末尾まで"
     rel_v = video.relative_to(ROOT) if video.is_relative_to(ROOT) else video
     rel_o = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
     log(f"検品: {rel_v}")
     log(f"  映像: {st.get('width')}x{st.get('height')} / {st.get('r_frame_rate')}fps / {dur:.2f}s / {st.get('codec_name')} / {size_mb:.2f} MB")
     log(f"  音声: {audio_flag}")
-    log(f"  確認シート: {rel_o}（{args.count} コマ）")
+    log(f"  確認シート: {rel_o}（{details}）")
     return 0
 
 
@@ -173,12 +185,16 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("review", help="別の目で採点してもらうための一式（画像と依頼文）を作る")
     common(p)
+    p.add_argument("--previous", type=Path, metavar="VIDEO", help="見比べる修正前の動画ファイル")
+    p.add_argument("--reference", type=Path, metavar="VIDEO", help="目標の表現を確認する参考動画ファイル")
     p.set_defaults(func=cmd_review)
 
-    p = sub.add_parser("inspect", help="生成動画単体の仕様確認と6コマ確認シートを作成")
+    p = sub.add_parser("inspect", help="動画単体の仕様と確認シートを作成")
     p.add_argument("video", help="確認したい .mp4 などの動画パス")
-    p.add_argument("--out", default="", help="確認シートの出力先（省略時は動画と同じ場所に *_sheet.jpg）")
-    p.add_argument("--count", type=int, default=6, help="抜くコマ数（既定 6）")
+    p.add_argument("--out", default="", help="確認シートの出力先（省略時は動画と同じフォルダ）")
+    sampling = p.add_mutually_exclusive_group()
+    sampling.add_argument("--count", type=int, help="等間隔で抜くコマ数（既定 6）")
+    sampling.add_argument("--at", type=float, metavar="SECONDS", help="指定時刻の前後を連続9コマで確認")
     p.set_defaults(func=cmd_inspect)
 
     args = parser.parse_args(argv)

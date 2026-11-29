@@ -17,13 +17,13 @@ def timeline(plans: list[Plan]) -> tuple[dict[str, float], float]:
     t = 0.0
     for i, plan in enumerate(plans):
         if i > 0 and plan.shot.transition == "fade":
-            t -= _fade(plans[i - 1], plan)
+            t -= fade_duration(plans[i - 1], plan)
         starts[plan.shot.id] = t
         t += plan.duration
     return starts, t
 
 
-def _fade(prev: Plan, cur: Plan) -> float:
+def fade_duration(prev: Plan, cur: Plan) -> float:
     return max(0.05, min(cur.shot.transition_s, prev.duration * 0.5, cur.duration * 0.5))
 
 
@@ -65,7 +65,7 @@ def assemble(project: Project, quality: str, plans: list[Plan], files: list[Path
     for i in range(1, len(plans)):
         label = f"[m{i}]"
         if plans[i].shot.transition == "fade":
-            fade = _fade(plans[i - 1], plans[i])
+            fade = fade_duration(plans[i - 1], plans[i])
             filters.append(
                 f"{current}[v{i}]xfade=transition=fade:duration={fade:.3f}:offset={length - fade:.3f},"
                 f"fps={fps},settb=AVTB{label}"

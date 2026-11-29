@@ -59,8 +59,8 @@ Colab の GPU ユニットを 1 CU も消費する前に、ローカル Mac の�
    - `storyboard` PNG を目視し、**空間整合（背景ワープなし）・サイズ差（ジャンプカットなし）・被写体の向き** を 0 ユニットで確定してから `brief --timeline` のカメラ軌道・レンズ mm を `brief.md` と MiniMax-H3 プロンプトへ転記する。
 2. **レベル B（R2V `<Video 1>` 動き・カメラ参照）**:
    - 各 5 秒ショットの 3D ブロックアウト MP4 を `projects/<ジャンル>/<名前>/refs/previs_shot01.mp4` に置き、キャラシート（`<Picture 1>`, `<Picture 2>`）と合わせて `MiniMaxH3ReferenceToVideo` に渡す。
-3. **レベル D（Fun ControlNet Union 構造・カメラ厳密固定）**:
-   - ブロックアウト MP4（または深度・線画抽出動画）を `MiniMaxH3FunControlNetApply`（`DOWNLOAD_CONTROLNET = True`、`guidance_scale = 1.0`）へ渡し、構図とカメラ軌道を厳密に固定する。
+3. **レベル D（Fun ControlNet Union による構図・カメラの誘導）**:
+   - Blender の深度動画、またはブロックアウトから抽出した深度・線画・ポーズ動画を `H3_fun_controlnet_guide_高画質`（`DOWNLOAD_CONTROLNET = True`）へ渡す。Blender からの書き出しは [README の手順](../../../README.md#blender-で動きを決めて-h3-に渡す) を参照。通常の色付きプリビズ MP4 は R2V の参照に使える。ガイドへの追従と出力の見栄えはそれぞれ比較する。
 
 ## 4. 事前構成レビューのチェックリスト（GPU 起動前に必ず確認）
 
