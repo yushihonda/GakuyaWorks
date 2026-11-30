@@ -88,6 +88,23 @@ Colab セル0で `DOWNLOAD_CONTROLNET = True` を選び、`H3_fun_controlnet_gui
 
 2026年11月29日に、Colab G4・ComfyUI 0.46.0・H3 Ref2VA・1344×768・124フレーム・20ステップ・Turboオフで、静物に回り込むショットを比較しました。ガイドなしは190秒、深度ガイドありは220秒でした。ガイドありは冒頭と末尾の静止に近づき、移動中の柱の位置もBlenderの計画に近づきました。台座の材質には差が出ました。顔・振付・口パクへの効果は個別に検証します。
 
+### Windows で Colab CLI を使う
+
+Windows では WSL の Ubuntu に入れた `google-colab-cli` を、PowerShell から `bin\colab-wsl.cmd` で呼び出します。認証には Google Cloud CLI の Application Default Credentials（ADC）を使います。リポジトリのルートで実行します。[Google Colab CLI の公式手順](https://github.com/googlecolab/google-colab-cli#global-options)
+
+```powershell
+.\bin\colab-wsl.cmd version
+.\bin\colab-wsl.cmd --login
+.\bin\colab-wsl.cmd usage
+.\bin\colab-wsl.cmd sessions
+```
+
+`--login` は初回セットアップやアカウントの切り替え時に実行し、ブラウザで Colab に使うアカウントを選びます。Ubuntu のユーザー領域に Google Cloud CLI を展開した状態（`~/.local/share/google-cloud-sdk/`）が必要です。認証情報は WSL 内の `~/.config/live3d/gcloud/` に保存され、以降のコマンドはキーチェーンの解除なしで実行できます。
+
+PowerShell から `upload` や `download` に渡すファイルのパスは、リポジトリからの相対パス（`projects/…`）か WSL の絶対パス（`/mnt/c/…`）で指定します。`usage` と `sessions` で残ユニットと稼働状況を確認してから、専用の GPU セッションを作成します。割り当て時の `503 Service Unavailable` は、認証後に Colab 側がセッションを作成できなかったことを示します。
+
+2026年11月30日に、Ubuntu のキーチェーンをロックした状態で `usage` と `sessions` が通ることを確認しました。このとき L4・A100・G4 はいずれも割り当て待ちの上限に達し、CLI による生成とファイル転送は未検証です。
+
 ### Codex から専用セッションで生成する（多摩川 MV の AudioLock 例）
 
 Live3D のルートで `bin/studio check` を実行する。必要な入力だけを案件フォルダから一時フォルダにまとめる。Colab 側の生成スクリプトがアーカイブを `/content` に展開する。

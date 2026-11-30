@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+colab_cli="$HOME/.local/bin/colab"
+if [[ ! -x "$colab_cli" ]]; then
+    printf 'Colab CLI is missing from %s. Install it inside Ubuntu with uv first.\n' "$colab_cli" >&2
+    exit 1
+fi
+
+adc_dir="$HOME/.config/live3d/gcloud"
+if [[ ${1:-} == --login ]]; then
+    shift
+    gcloud="$HOME/.local/share/google-cloud-sdk/bin/gcloud"
+    if [[ ! -x "$gcloud" ]]; then
+        printf 'Google Cloud CLI is missing from %s.\n' "$gcloud" >&2
+        exit 1
+    fi
+
+    umask 077
+    mkdir -p -- "$adc_dir"
+    export CLOUDSDK_CONFIG="$adc_dir"
+    export BROWSER="${BROWSER:-/mnt/c/Windows/explorer.exe}"
+    scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
+    exec "$gcloud" auth application-default login --disable-quota-project --scopes="$scopes" "$@"
+fi
+
+export GOOGLE_APPLICATION_CREDENTIALS="$adc_dir/application_default_credentials.json"
+exec "$colab_cli" --auth adc "$@"

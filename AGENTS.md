@@ -88,6 +88,7 @@
 
 検証や失敗から分かったことを 1 行ずつ記録する（何が起きたか → どう防ぐか）。
 
+- WSL のユーザーサービスが終了すると Ubuntu のキーチェーンが再ロックされ、Colab CLI のコマンドごとに解除画面が出ることがあった → Windows では `bin/colab-wsl.cmd --login` で ADC を一度設定する。キーチェーンがロックされた状態でも `usage` と `sessions` が通ることを確認済み。
 - Windows の FFmpeg で 124 コマ・24 fps の動画を結合すると、音量調整と再サンプリング後の音声が約 33 ms 短くなり `-shortest` で末尾 1 コマが欠けた → ミックスの最後でサンプル数を予定尺にそろえ、`ffprobe` で最終ファイルの映像コマ数と両ストリームの尺を確認する。
 
 - Diffusers 0.43.0 の MiniMax Music 3 は生成音を NumPy 配列で返すことがあり、`detach()` 前提だと推論後の WAV 保存で止まる → Tensor と NumPy 配列の両方を受け付け、48 kHz WAV に書き出す。
