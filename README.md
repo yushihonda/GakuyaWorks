@@ -1,11 +1,11 @@
 # Live3D
 
-**Google Colab 上の ComfyUI + MiniMax-H3 で高画質動画を生成し、手元の Mac で 1 本の動画にまとめる**ための制作環境です。
+**Google Colab 上の ComfyUI + MiniMax-H3 で高画質動画を生成し、手元の Windows または Mac で 1 本の動画にまとめる**ための制作環境です。
 
 - **動画生成（Colab）**: [colab/comfy_minimax_h3.ipynb](colab/comfy_minimax_h3.ipynb) を使い、A100（または L4）GPU 上で公式 ComfyUI + MiniMax-H3 の高画質ワークフローを実行する。
-- **編集・仕上げ・検査（ローカル Mac）**: `projects/<名前>/project.toml` にショット構成を書き、`bin/studio` で生成済み動画（`clip`）や静止画（`image`）を結合・音付け・自動品質検査（QC）・レビュー用パッケージ化する。
+- **編集・仕上げ・検査（ローカル）**: `projects/<名前>/project.toml` にショット構成を書き、`bin/studio`（Windows では `bin\studio.cmd`）で生成済み動画（`clip`）や静止画（`image`）を結合・音付け・自動品質検査（QC）・レビュー用パッケージ化する。
 
-この Mac に重い AI モデルや追加 Python パッケージは入れません。ローカルに必要なのは **ffmpeg・ffprobe・Python 3.11 以上** だけです（話し声は Colab の Irodori-TTS または Drama 3、歌は Colab の YuE2 または手元の WAV を使用）。
+ローカルの編集に必要なのは **ffmpeg・ffprobe・Python 3.11 以上** です（話し声は Colab の Irodori-TTS または Drama 3、歌は Colab の YuE2 または手元の WAV を使用）。
 
 ## 1. 動画生成（ComfyUI + MiniMax-H3 on Google Colab）
 
@@ -29,7 +29,7 @@
    - **B（人物・衣装・歌）**: `H3_r2v_高画質`（`DOWNLOAD_REF2V = True`）
    - **C（始点＋終点／途中コマ固定）**: `H3_i2v_高画質` / `H3_multiframe_reference_高画質`（`DOWNLOAD_REF2V = True`）
    - **D（深度・線画・ポーズ動画制御）**: `H3_fun_controlnet_guide_高画質`（`DOWNLOAD_CONTROLNET = True`）。実写から SDPose でポーズを抽出する場合は、公式手順の追加モデルを準備し `H3_fun_controlnet_union_高画質` を使う。
-6. ドライブを使う案件は、生成クリップを `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips` に保存する。完成動画（`-q final`）は **`本多ミュージアム / 本番動画 or 検証動画 / <案件・企画フォルダ> / YYYYMMDD_<動画名>.mp4`** へ保存する。ローカル限定案件は Colab の `/content/ComfyUI/output/` 配下からクリップを直接持ち帰り、Mac で書き出す。
+6. ドライブを使う案件は、生成クリップを `Colab Notebooks/Live3D_work/projects/<PROJECT_PATH>/clips` に保存する。完成動画（`-q final`）は **`本多ミュージアム / 本番動画 or 検証動画 / <案件・企画フォルダ> / YYYYMMDD_<動画名>.mp4`** へ保存する。ローカル限定案件は Colab の `/content/ComfyUI/output/` 配下からクリップを直接持ち帰り、手元の PC で書き出す。
 7. 同じ案件で続けて生成する間はランタイムを維持し、予定分を保存してから「接続解除して削除」する。最後の監視セルは無操作20分・起動3時間・API応答不能時に自動停止する。
 
 ### 方針・安全策（課金防止・画質優先）
@@ -54,6 +54,35 @@
   --python-exit-code 1 --python tools/blender_h3_depth.py -- \
   --near 3 --far 13 --frames 124 --out shot_depth.mp4
 ```
+
+#### Colab で深度動画を書き出す
+
+カメラやキーフレームは Blender の GUI で調整し、書き出しを Colab に任せられます。シーンを 24 fps・Cycles の CPU レンダーに設定し、テクスチャなどの外部素材をパックした `.blend` を用意します。深度ガイドだけを作る場合は、短い範囲で CPU ランタイムから試せます。GPU を使う場合は、追加購入せず、接続前に残ユニットと利用可能な GPU を確認します。
+
+Colab に `.blend` と [深度書き出しスクリプト](tools/blender_h3_depth.py) をアップロードします。次のセルは `.blend` の名前を `shot.blend` とした例です。`--near`、`--far` とフレーム数はシーンに合わせます。
+
+```bash
+%%bash
+set -euo pipefail
+cd /content
+test -f shot.blend
+test -f blender_h3_depth.py
+blender_version=4.5.17
+blender_dir="blender-${blender_version}-linux-x64"
+if [ ! -x "$blender_dir/blender" ]; then
+  curl -fsSL --retry 3 "https://download.blender.org/release/Blender4.5/$blender_dir.tar.xz" -o "$blender_dir.tar.xz"
+  tar -xf "$blender_dir.tar.xz"
+fi
+if ! command -v ffmpeg >/dev/null; then
+  apt-get -qq update
+  apt-get -qq install -y ffmpeg
+fi
+"./$blender_dir/blender" --background shot.blend \
+  --python-exit-code 1 --python blender_h3_depth.py -- \
+  --near 3 --far 13 --frames 124 --out shot_depth.mp4
+```
+
+左のファイル一覧から `shot_depth.mp4` をダウンロードします。同じランタイムで ComfyUI を使う場合は、深度ガイドを `/content/ComfyUI/input/` に置けます。作業分を保存したらランタイムを接続解除して削除します。
 
 Colab セル0で `DOWNLOAD_CONTROLNET = True` を選び、`H3_fun_controlnet_guide_高画質` に深度動画を読み込みます。生成尺はガイドのフレーム数に連動します。ガイドは24 fps・17n+5フレームに揃え、強度1.0から始めます。ガイドなし版と比べる場合は、シード・参照画像・プロンプト・出力設定を揃え、動きの始まりと止まり、背景の視差、被写体の形や質感を見比べます。[ComfyUI 公式 ControlNet の手順](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-fun-controlnet) · [3DプリビズをH3へのガイドに使うX投稿](https://x.com/cocktailpeanut/status/2112931544390123985)
 
@@ -160,10 +189,41 @@ bin/studio x-post 'https://x.com/rotejin/status/2104931840234782988'
 
 Colab から持ち帰った動画（`clip`）や静止画（`image`）を `projects/<名前>/` に置き、`project.toml` で 1 本の動画にまとめます。
 
+Windows で `ffmpeg` と `ffprobe` が見つからない場合は、PowerShell で `winget install --id Gyan.FFmpeg.Essentials --exact --source winget --scope user` を実行し、ターミナルを開き直します。`python --version` で Python 3.11 以上を確認し、Live3D のルートから次のように実行します。
+
+```powershell
+.\bin\studio.cmd check
+.\bin\studio.cmd list
+.\bin\studio.cmd build live/my-video
+.\bin\studio.cmd build live/my-video -q final
+```
+
+Windows ではナレーションを WAV で用意し、ショットの `narration_src` に指定します。既存案件の `refs/`、`clips/`、`audio/` といった素材は Git 管理外なので、元の作業環境から `project.toml` に記載されたパスに戻します。
+
 | 方式（backend） | 内容 | 向くもの |
 |---|---|---|
 | `clip` | 既存の動画ファイルを取り込む（クロップ・尺合わせ） | Colab（MiniMax-H3）で生成した動画、実写 |
 | `image` | 静止画を動画にする（`zoom` でゆっくり寄り／引き） | タイトル画像、静止画カット |
+
+### Windows での実機検証（2026年11月30日）
+
+静物1カットで、Blender 4.5.17 の深度書き出し、ブラウザ版 Colab の L4 上での ComfyUI 0.46.0 と MiniMax-H3 Fun ControlNet Union による生成、Windows での最終書き出しまで確認しました。深度ガイドは Colab と Windows 上の Ubuntu（WSL）で書き出しました。最終 MP4 は 1344×768・24 fps・124コマ（約5.17秒）、48 kHz のステレオ音声付きで、自動 QC の指摘は0件でした。独立レビューは映像の目視と音声計測で 8.6/10 でした。Colab CLI での通し実行と音色の試聴は未確認です。
+
+検証したPCでは、完成動画・QC・レビュー記録を `output/colab-e2e/windows-stage/output/test/colab-depth-e2e/final/` に、生成直後の動画・深度ガイド・ComfyUI の設定とログを `output/colab-e2e/colab-result/` に保存しています。同じ素材で Windows の書き出しをやり直すには、Live3D のルートから次を実行します。
+
+```powershell
+Push-Location .\output\colab-e2e\windows-stage
+try {
+    .\bin\studio.cmd build test/colab-depth-e2e -q final
+    if ($LASTEXITCODE -eq 0) {
+        .\bin\studio.cmd qc test/colab-depth-e2e -q final
+    }
+} finally {
+    Pop-Location
+}
+```
+
+フレーム数を照合するときは、`ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration` の末尾に、生成素材と `final.mp4` のパスを1本ずつ付けて実行します。この検証では、音量調整後の音声が短くなると末尾の1コマが欠けることを確認し、ミックスの音声サンプル数を予定尺にそろえて解消しました。
 
 ### コマンド
 

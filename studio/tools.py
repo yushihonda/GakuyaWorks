@@ -19,12 +19,28 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
+def _which(name: str) -> str | None:
+    found = shutil.which(name)
+    if found is not None or os.name != "nt":
+        return found
+
+    import winreg
+
+    # WinGet で追加された PATH は、起動済みの端末にはすぐ反映されない。
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            user_path, _ = winreg.QueryValueEx(key, "Path")
+    except OSError:
+        return None
+    return shutil.which(name, path=os.path.expandvars(user_path)) if user_path else None
+
+
 def _find(env: str, names: list[str], candidates: list[Path], label: str, required: bool) -> Path | None:
     override = os.environ.get(env)
     if override and Path(override).exists():
         return Path(override)
     for name in names:
-        found = shutil.which(name)
+        found = _which(name)
         if found:
             return Path(found)
     for cand in candidates:

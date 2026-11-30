@@ -1,6 +1,6 @@
 # Live3D 制作・運用ガイド（エージェント向け）
 
-動画生成は **Google Colab 上の ComfyUI + MiniMax-H3** を中心に行い、生成した動画（`clip`）や静止画（`image`）をローカルの `bin/studio` で 1 本の動画にまとめる。使い方とディレクトリ構成は [README.md](README.md) を参照する。
+動画生成は **Google Colab 上の ComfyUI + MiniMax-H3** を中心に行い、生成した動画（`clip`）や静止画（`image`）をローカルの `bin/studio` で 1 本の動画にまとめる。Windows の PowerShell では `bin/studio` に相当する `./bin/studio.cmd` を使う。使い方とディレクトリ構成は [README.md](README.md) を参照する。
 
 ## 課金防止とランタイム停止（最優先）
 
@@ -28,7 +28,7 @@
 | 6. レビュー | `bin/studio review <project>` → 独立レビュー | 総合 8 点以上、QC の NG が 0 件、企画の必須条件を満たし、視聴を損なう破綻がない。修正を続ける条件は下記の採点手順を参照 |
 | 7. 本番出力・納品 | `bin/studio build <project> -q final` | 本番解像度で `final.mp4` と `final_sheet.jpg` を目視確認し、案件で指定した納品先に保存済み |
 
-- **完成動画の保存先**。ローカル限定案件は `USE_DRIVE = False` で作業し、生成物を Mac に持ち帰って書き出す。ドライブ納品案件は本番書き出し（`-q final`）後に `AGY_ACCOUNT=thinkar.0.ai@gmail.com gdrive mutate upload` で Google ドライブの **`本多ミュージアム`**（親フォルダ ID: `1zu-cpXPuSIMj1UYkLoB8EbTerfaDoWdY`）へ保存する。
+- **完成動画の保存先**。ローカル限定案件は `USE_DRIVE = False` で作業し、生成物を手元の PC に持ち帰って書き出す。ドライブ納品案件は本番書き出し（`-q final`）後に `AGY_ACCOUNT=thinkar.0.ai@gmail.com gdrive mutate upload` で Google ドライブの **`本多ミュージアム`**（親フォルダ ID: `1zu-cpXPuSIMj1UYkLoB8EbTerfaDoWdY`）へ保存する。
   - **階層ルール（本番・検証とも共通）**:
     - **本番動画**: `本番動画`（ID: `18taQJO3k_jzCRETmrauwUjzbh1-CyOF0`） → **`<案件・企画フォルダ>`** → `YYYYMMDD_<動画名>.mp4`
     - **検証動画**: `検証動画`（ID: `1E1e4rwt9Krni8J50WHITuciV5muaseNX`） → **`<案件・企画フォルダ>`** → `YYYYMMDD_<動画名>.mp4`
@@ -87,6 +87,8 @@
 ## これまでの学び
 
 検証や失敗から分かったことを 1 行ずつ記録する（何が起きたか → どう防ぐか）。
+
+- Windows の FFmpeg で 124 コマ・24 fps の動画を結合すると、音量調整と再サンプリング後の音声が約 33 ms 短くなり `-shortest` で末尾 1 コマが欠けた → ミックスの最後でサンプル数を予定尺にそろえ、`ffprobe` で最終ファイルの映像コマ数と両ストリームの尺を確認する。
 
 - Diffusers 0.43.0 の MiniMax Music 3 は生成音を NumPy 配列で返すことがあり、`detach()` 前提だと推論後の WAV 保存で止まる → Tensor と NumPy 配列の両方を受け付け、48 kHz WAV に書き出す。
 - Colab の監視セル（`WATCH`）で ComfyUI API が例外を出し続けると `continue` により時間上限・無操作判定が飛ばされて自動停止しない恐れがあった → 例外時でも経過時間判定を必ず回し、API 連続エラー 10 回でも自動停止するよう修正し、`make_notebook.py --check` にシミュレーション検証を組み込んだ。
