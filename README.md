@@ -205,6 +205,26 @@ Windows ではナレーションを WAV で用意し、ショットの `narratio
 | `clip` | 既存の動画ファイルを取り込む（クロップ・尺合わせ） | Colab（MiniMax-H3）で生成した動画、実写 |
 | `image` | 静止画を動画にする（`zoom` でゆっくり寄り／引き） | タイトル画像、静止画カット |
 
+### Windows での実機検証（2026年11月30日）
+
+静物1カットで、Blender 4.5.17 の深度書き出し、ブラウザ版 Colab の L4 上での ComfyUI 0.46.0 と MiniMax-H3 Fun ControlNet Union による生成、Windows での最終書き出しまで確認しました。深度ガイドは Colab と Windows 上の Ubuntu（WSL）で書き出しました。最終 MP4 は 1344×768・24 fps・124コマ（約5.17秒）、48 kHz のステレオ音声付きで、自動 QC の指摘は0件でした。独立レビューは映像の目視と音声計測で 8.6/10 でした。Colab CLI での通し実行と音色の試聴は未確認です。
+
+検証したPCでは、完成動画・QC・レビュー記録を `output/colab-e2e/windows-stage/output/test/colab-depth-e2e/final/` に、生成直後の動画・深度ガイド・ComfyUI の設定とログを `output/colab-e2e/colab-result/` に保存しています。同じ素材で Windows の書き出しをやり直すには、Live3D のルートから次を実行します。
+
+```powershell
+Push-Location .\output\colab-e2e\windows-stage
+try {
+    .\bin\studio.cmd build test/colab-depth-e2e -q final
+    if ($LASTEXITCODE -eq 0) {
+        .\bin\studio.cmd qc test/colab-depth-e2e -q final
+    }
+} finally {
+    Pop-Location
+}
+```
+
+フレーム数を照合するときは、`ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration` の末尾に、生成素材と `final.mp4` のパスを1本ずつ付けて実行します。この検証では、音量調整後の音声が短くなると末尾の1コマが欠けることを確認し、ミックスの音声サンプル数を予定尺にそろえて解消しました。
+
 ### コマンド
 
 プロジェクトは **`projects/<ジャンル>/<名前>/`** のようにジャンル別フォルダで管理できます（例: `live/mori-yokohama-arena`、`mv/...`、`cinematic/...`）。
