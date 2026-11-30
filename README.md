@@ -103,13 +103,15 @@ Windows では WSL の Ubuntu に入れた `google-colab-cli` を、PowerShell �
 
 PowerShell から `upload` や `download` に渡すファイルのパスは、リポジトリからの相対パス（`projects/…`）か WSL の絶対パス（`/mnt/c/…`）で指定します。`usage` と `sessions` で残ユニットと稼働状況を確認してから、専用の GPU セッションを作成します。割り当て時の `503 Service Unavailable` は、認証後に Colab 側がセッションを作成できなかったことを示します。
 
-2026年11月30日に、Ubuntu のキーチェーンをロックした状態で `usage` と `sessions` が通ることを確認しました。L4・A100・G4 の割り当て要求はそれぞれ約30秒で HTTP `503` を返しました。Windows から直接 HTTPS で送った L4 の割り当て要求でも同じ応答を確認しました。応答から割り当て失敗の理由は特定できず、CLI による生成とファイル転送は未検証です。
+2026年11月30日に、Ubuntu のキーチェーンをロックした状態で `usage` と `sessions` が通ることを確認しました。L4・A100・G4 の割り当て要求はそれぞれ約30秒で HTTP `503` を返しました。Windows から直接 HTTPS で送った L4 の割り当て要求でも同じ応答を確認しました。応答から割り当て失敗の理由は特定できませんでした。
 
 同日の比較では、両端末で Colab CLI 0.8.0 と標準メモリの L4 を指定しました。Windows は `503`、Mac はスクリプトの実行とセッション停止まで完了しました。両方の検証開始時点で残りは 2,518.24 CU、稼働中のセッションは 0 件でした。ログ上の開始時刻には約7秒の差がありました。後の確認では Windows の時計が Google NTP より約62秒進んでいたため、両試行の実際の時刻差は未確定です。
 
 Windows 内で標準 OAuth と ADC を同じ Google アカウントで比較したところ、両方とも L4 の割り当てが約31秒で `503` になりました。どちらの試行後も稼働中のセッションは 0 件でした。
 
 Windows と WSL のシステム時刻を同期した後の再試行でも、Windows から直接送った L4 の割り当て要求と Ubuntu 上の公式 CLI の両方で `503` が再現しました。どちらの試行後も稼働中のセッションは 0 件でした。
+
+同日にブラウザで確保した G4 の専用ランタイムを Windows の WSL2 上の Colab CLI 0.8.0 に引き継ぎました。Blender の深度ガイドをアップロードし、ComfyUI 0.46.0 と MiniMax-H3 で生成し、MP4 と設定・ログをダウンロードしました。持ち帰った深度ガイドは元ファイルと一致し、最後に CLI でランタイムの停止を確認しました。
 
 ### Codex から専用セッションで生成する（多摩川 MV の AudioLock 例）
 
@@ -230,7 +232,9 @@ Windows ではナレーションを WAV で用意し、ショットの `narratio
 
 ### Windows での実機検証（2026年11月30日）
 
-静物1カットで、Blender 4.5.17 の深度書き出し、ブラウザ版 Colab の L4 上での ComfyUI 0.46.0 と MiniMax-H3 Fun ControlNet Union による生成、Windows での最終書き出しまで確認しました。深度ガイドは Colab と Windows 上の Ubuntu（WSL）で書き出しました。最終 MP4 は 1344×768・24 fps・124コマ（約5.17秒）、48 kHz のステレオ音声付きで、自動 QC の指摘は0件でした。独立レビューは映像の目視と音声計測で 8.6/10 でした。Colab CLI での通し実行と音色の試聴は未確認です。
+静物1カットで、Blender 4.5.17 の深度書き出し、ブラウザ版 Colab の L4 上での ComfyUI 0.46.0 と MiniMax-H3 Fun ControlNet Union による生成、Windows での最終書き出しまで確認しました。深度ガイドは Colab と Windows 上の Ubuntu（WSL）で書き出しました。最終 MP4 は 1344×768・24 fps・124コマ（約5.17秒）、48 kHz のステレオ音声付きで、自動 QC の指摘は0件でした。独立レビューは映像の目視と音声計測で 8.6/10 でした。音色の試聴は未確認です。
+
+CLI に引き継いだ G4 で生成した素材も Windows で組み立て、ドラフトの独立レビューで 8.6/10 を確認してから本番を書き出しました。本番も 1344×768・24 fps・124コマ、48 kHz ステレオで、自動 QC の指摘は0件でした。このPCでは完成動画を `output/colab-e2e/windows-stage/output/test/colab-depth-e2e-cli-g4-20261130183522/final/final.mp4` に保存しています。
 
 検証したPCでは、完成動画・QC・レビュー記録を `output/colab-e2e/windows-stage/output/test/colab-depth-e2e/final/` に、生成直後の動画・深度ガイド・ComfyUI の設定とログを `output/colab-e2e/colab-result/` に保存しています。同じ素材で Windows の書き出しをやり直すには、Live3D のルートから次を実行します。
 
