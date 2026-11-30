@@ -101,7 +101,26 @@ Windows では WSL の Ubuntu に入れた `google-colab-cli` を、PowerShell �
 
 `--login` は初回セットアップやアカウントの切り替え時に実行し、ブラウザで Colab に使うアカウントを選びます。Ubuntu のユーザー領域に Google Cloud CLI を展開した状態（`~/.local/share/google-cloud-sdk/`）が必要です。認証情報は WSL 内の `~/.config/live3d/gcloud/` に保存され、以降のコマンドはキーチェーンの解除なしで実行できます。
 
-PowerShell から `upload` や `download` に渡すファイルのパスは、リポジトリからの相対パス（`projects/…`）か WSL の絶対パス（`/mnt/c/…`）で指定します。`usage` と `sessions` で残ユニットと稼働状況を確認してから、専用の GPU セッションを作成します。割り当て時の `503 Service Unavailable` は、認証後に Colab 側がセッションを作成できなかったことを示します。
+#### Windows の標準手順
+
+`usage` と `sessions` で残ユニットと稼働状況を確認します。同じ Google アカウントでブラウザ版 Colab を開き、検証・生成専用のノートブックで G4・A100・L4 のいずれかに接続します。Colab が実際に割り当てた GPU を確認し、PowerShell でその GPU を指定して引き継ぎます。以下は G4 の例です。
+
+```powershell
+.\bin\colab-wsl.cmd sessions
+.\bin\colab-wsl.cmd attach -s live3d --gpu G4
+.\bin\colab-wsl.cmd status -s live3d
+```
+
+`attach` は、ブラウザで自分が確保したランタイムを Windows 用ラッパーに登録します。Colab に複数のランタイムがある場合は、`sessions` に表示される対象の識別子を `--endpoint` で指定します。転送・実行・持ち帰りでは `upload`、`exec`、`download` に同じ `-s live3d` を付けます。ファイルはリポジトリからの相対パス（`projects/…`）か WSL の絶対パス（`/mnt/c/…`）で指定します。
+
+```powershell
+.\bin\colab-wsl.cmd stop -s live3d
+.\bin\colab-wsl.cmd sessions
+```
+
+生成物を持ち帰ったら、`stop` で自分のランタイムを終了し、`sessions` で消えたことを確認してから、ブラウザの検証用タブを閉じます。
+
+#### CLI の新規割り当てで確認した事象
 
 2026年11月30日に、Ubuntu のキーチェーンをロックした状態で `usage` と `sessions` が通ることを確認しました。L4・A100・G4 の割り当て要求はそれぞれ約30秒で HTTP `503` を返しました。Windows から直接 HTTPS で送った L4 の割り当て要求でも同じ応答を確認しました。応答から割り当て失敗の理由は特定できませんでした。
 

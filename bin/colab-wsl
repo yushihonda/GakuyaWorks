@@ -25,4 +25,15 @@ if [[ ${1:-} == --login ]]; then
 fi
 
 export GOOGLE_APPLICATION_CREDENTIALS="$adc_dir/application_default_credentials.json"
+if [[ ${1:-} == attach ]]; then
+    shift
+    colab_entrypoint=$(readlink -f -- "$colab_cli")
+    colab_python=${colab_entrypoint%/*}/python
+    if [[ ! -x $colab_python ]]; then
+        printf 'The Python environment for Colab CLI could not be found.\n' >&2
+        exit 1
+    fi
+    repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+    exec "$colab_python" "$repo_dir/tools/colab_wsl_attach.py" "$@"
+fi
 exec "$colab_cli" --auth adc "$@"
