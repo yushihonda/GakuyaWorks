@@ -137,8 +137,11 @@ def mix(project: Project, items: list[dict[str, Any]], total: float, out: Path) 
             tail += f",afade=t=in:st=0:d={fade_in:.3f}"
         if fade_out > 0:
             tail += f",afade=t=out:st={max(0.0, total - fade_out):.3f}:d={fade_out:.3f}"
+    # 音量調整や再サンプリングで短くなった音が、結合時に映像の末尾を切らないようにする。
+    samples = round(total * SAMPLE_RATE)
+    tail += f",apad=whole_len={samples},atrim=end_sample={samples}"
     filters.append(tail + "[out]")
-    ffmpeg([*args, "-filter_complex", ";".join(filters), "-map", "[out]", "-ar", str(SAMPLE_RATE), "-t", f"{total:.3f}", str(out)])
+    ffmpeg([*args, "-filter_complex", ";".join(filters), "-map", "[out]", "-ar", str(SAMPLE_RATE), str(out)])
     return out
 
 

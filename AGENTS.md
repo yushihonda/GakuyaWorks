@@ -88,6 +88,8 @@
 
 検証や失敗から分かったことを 1 行ずつ記録する（何が起きたか → どう防ぐか）。
 
+- Windows の FFmpeg で 124 コマ・24 fps の動画を結合すると、音量調整と再サンプリング後の音声が約 33 ms 短くなり `-shortest` で末尾 1 コマが欠けた → ミックスの最後でサンプル数を予定尺にそろえ、`ffprobe` で最終ファイルの映像コマ数と両ストリームの尺を確認する。
+
 - Diffusers 0.43.0 の MiniMax Music 3 は生成音を NumPy 配列で返すことがあり、`detach()` 前提だと推論後の WAV 保存で止まる → Tensor と NumPy 配列の両方を受け付け、48 kHz WAV に書き出す。
 - Colab の監視セル（`WATCH`）で ComfyUI API が例外を出し続けると `continue` により時間上限・無操作判定が飛ばされて自動停止しない恐れがあった → 例外時でも経過時間判定を必ず回し、API 連続エラー 10 回でも自動停止するよう修正し、`make_notebook.py --check` にシミュレーション検証を組み込んだ。
 - macOS の非対話シェルでは `/opt/homebrew/bin` が `PATH` に入らず `bin/studio` や `ffmpeg` が見つからないことがあった → `bin/studio` と `studio/tools.py` で `/opt/homebrew/bin`・`/usr/local/bin` をフォールバック探索するようにした。
