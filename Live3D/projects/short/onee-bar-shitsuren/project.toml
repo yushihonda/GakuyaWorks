@@ -1,0 +1,101 @@
+[project]
+title = "スナック ママゾネス 第1弾 失恋回"
+width = 1080
+height = 1920
+fps = 30
+
+[voice]
+character = "quiconda"
+
+[finish]
+fade_in = 0.0
+
+[quality.final]
+grain = 0.0
+
+[audio]
+trim_narration_silence = false
+
+[[shots]]
+id = "cut01"
+backend = "clip"
+src = "clips/edited/cut01.mp4"
+duration = 3.033333
+narration = "自分を責めるの、もう十分やったでしょ。"
+narration_src = "audio/narration/cut01.wav"
+narration_delay = 0.12
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut02"
+backend = "clip"
+src = "clips/edited/cut02.mp4"
+duration = 6.100000
+narration = "振られて一か月。夜になると、自分を責めるのね。"
+narration_src = "audio/narration/cut02.wav"
+narration_delay = 2.24
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut03"
+backend = "clip"
+src = "clips/edited/cut03.mp4"
+duration = 4.000000
+narration = "それは反省じゃなくて、ただの自分いじめよ。"
+narration_src = "audio/narration/cut03.wav"
+narration_delay = 0.14
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut04"
+backend = "clip"
+src = "clips/edited/cut04.mp4"
+duration = 4.000000
+narration = "いい？ 合わなかっただけ。価値は減ってないの。"
+narration_src = "audio/narration/cut04.wav"
+narration_delay = 0.14
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut05"
+backend = "clip"
+src = "clips/edited/cut05.mp4"
+duration = 4.000000
+narration = "今日できたことを一つ数えて。起きたら合格よ。"
+narration_src = "audio/narration/cut05.wav"
+narration_delay = 0.14
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut06"
+backend = "clip"
+src = "clips/edited/cut06.mp4"
+duration = 4.000000
+narration = "泣きたい夜は泣きなさい。ここは、泣いていい店よ。"
+narration_src = "audio/narration/cut06.wav"
+narration_delay = 0.14
+fit_narration = false
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "cut07"
+backend = "clip"
+src = "clips/edited/cut07.mp4"
+duration = 4.000000
+narration = "今日できたことを一つ、コメントで教えてちょうだい。"
+narration_src = "audio/narration/cut07.wav"
+narration_delay = 0.14
+fit_narration = false
+keep_audio = false
+transition = "cut"

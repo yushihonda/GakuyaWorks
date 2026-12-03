@@ -1,0 +1,38 @@
+[
+  {
+    "id": "cut02",
+    "angle": "b",
+    "prompt": "Eye-level frontal 45mm waist-up view, already seated behind the dark wooden counter, direct eye contact. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. During the first two seconds she listens with closed relaxed lips, sympathetic eyes and a subtle blink. She then starts speaking in direct eye contact. Between phrases she gives one slight nod, completing the take in the same seated framing. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] 振られて一か月。夜になると、自分を責めるのね。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120302
+  },
+  {
+    "id": "cut03",
+    "angle": "d",
+    "prompt": "35mm medium shot from her anatomical right across the counter, already seated, voice directed gently toward camera. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. She gently admonishes the guest, slowly shaking her head by a few degrees and making a small pause before the final words. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] それは反省じゃなくて、ただの自分いじめよ。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120303
+  },
+  {
+    "id": "cut04",
+    "angle": "c",
+    "prompt": "Eye-level frontal 85mm bust-to-face close-up, already seated and gaze steady at the lens. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. A kind, steady gaze. On the last phrase the gloved palm lifts a little at the lower edge of the frame. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] いい？ 合わなかっただけ。価値は減ってないの。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120304
+  },
+  {
+    "id": "cut05",
+    "angle": "b",
+    "prompt": "Eye-level frontal 45mm waist-up view, already seated behind the dark wooden counter, direct eye contact. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. She encourages the listener warmly, lowering her fingertips to the glass rim and giving one small assured nod. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] 今日できたことを一つ数えて。起きたら合格よ。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120305
+  },
+  {
+    "id": "cut06",
+    "angle": "c",
+    "prompt": "Eye-level frontal 85mm bust-to-face close-up, already seated and gaze steady at the lens. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. She quietly reassures the guest. A slow natural blink and just a subtle moisture in her eyes. After she finishes, hold the expression in the quiet. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] 泣きたい夜は泣きなさい。ここは、泣いていい店よ。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120306
+  },
+  {
+    "id": "cut07",
+    "angle": "d",
+    "prompt": "35mm medium shot from her anatomical right across the counter, already seated, voice directed gently toward camera. The stationary camera and framing match <Picture 1>. Her eyes and lips remain clearly visible. A soft knowing smile grows after the final words. Her gloved fingertips make a small farewell gesture on the counter. Use the supplied Japanese audio and follow its speech closely. <d>[Japanese] 今日できたことを一つ、コメントで教えてちょうだい。</d>\n\noverall_soundscape: Very quiet warm late-night bar air and the supplied close Japanese speaking voice.\nnon_diegetic_music: N/A\n",
+    "seed": 2026120307
+  }
+]
