@@ -1,0 +1,318 @@
+[[asset]]
+path = "refs/quiconda_source.png"
+source = "利用者添付「上品な占いママ.png」をそのままコピー"
+license = "利用者提供。ローカル制作検証用"
+note = "<Picture 1>。人物の顔、ドラァグメイク、衣装と体格を固定する基準"
+
+[[asset]]
+path = "refs/quiconda_source_bust.png"
+source = "添付原本から顔と胸上を切り出したもの。近距離の台詞カットの最優先参照"
+license = "利用者提供画像のクロップ。ローカル制作検証用"
+
+[[asset]]
+path = "refs/quiconda_chest.png"
+source = "組み込み ImageGen。添付原本を参照し、目線高さの正面寄りの胸上に変更"
+license = "利用者提供画像からのAI生成。ローカル制作検証用"
+note = "<Picture 2>。顔立ち、視線、首の傾き、黒いロングウェーブ、左の星と三日月、バーガンディのベルベット、黒手袋、琥珀の照明を揃える指示"
+
+[[asset]]
+path = "refs/quiconda_left_3q.png"
+source = "組み込み ImageGen。添付原本を参照し、目線高さで左35〜45度の胸上に変更"
+license = "利用者提供画像からのAI生成。ローカル制作検証用"
+note = "<Picture 3>。同じ顔立ちと衣装で、左目元の金の星と左耳の三日月、両目と口元が見えるように指示"
+
+[[asset]]
+path = "../../../../Voice/characters/quiconda/reference.wav"
+source = "Drama-3-Japanese、2026-12-03に採用したハスキーな中低音テイク"
+license = "Fish Audio Community License 1.0"
+note = "動画・Live2D共通の声参照。48 kHzモノラル。文字起こしとハッシュは同じフォルダの voice.toml"
+
+[[asset]]
+path = "../../../../Voice/projects/short/onee-posture-01/approved/13a_cta.wav"
+source = "Drama-3-Japanese、承認済みの声を参照に生成した二択の元テイク"
+license = "Fish Audio Community License 1.0"
+note = "2026-12-03採用。『しなさい』までの元音声を保存。実測4.690秒"
+
+[[asset]]
+path = "../../test/onee-audiolock-validation/audio/onee-final.wav"
+source = "Irodori-TTS-v4-Large 採用テイク chuckle.wav、2026-12-02"
+license = "Gemma Terms of Use。ローカル検証用"
+note = "声参照および4.200秒のAudioLock検証用。台詞は「やだ、何それ。🤭そういうとこ好きよ。」"
+
+[[asset]]
+path = "audio/narration"
+source = "Colab L4のIrodori-TTS-v4-Largeで、採用済み onee-final.wav を同一話者の参照に本編台詞12本を合成。2026-12-02"
+license = "Gemma Terms of Use。ローカル検証用"
+note = "48 kHzモノラルPCM。各WAVに、台詞、実測尺、モデルのコミット、声参照のSHA-256、適用したテンポを記録したJSONを併置"
+
+[[asset]]
+path = "clips/10_comment.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344、24fps、107f、20 steps、CFG 1.0、Turbo OFF、参照画像3枚。台詞なし。視線と顔・衣装を確認。グラスは二つ描写された"
+
+[[asset]]
+path = "refs/guides/11_turn.png"
+source = "10_comment.mp4 のフレーム番号83（3.458秒）。編集上の最終コマでレンズに戻った視線・顔・照明を合わせ、次の台詞に向けて胸上の開始ガイドとして抽出"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/11_turn_end.png"
+source = "組み込み ImageGen。11_turn.png と添付原本から同じカメラ軸・照明・小物に揃え、台詞を言い切った後の表情を作成"
+license = "利用者提供画像と案件内生成物からのAI生成。ローカル制作検証用"
+
+[[asset]]
+path = "clips/11_turn.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、0.3秒の間を加えた実音声AudioLockと0・143フレームの構図ガイド、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/12a_reassure.png"
+source = "11_turn.mp4 の編集上の最終コマ（フレーム番号143）をColabで切り出し、目線と照明を保った顔の寄りとして使用"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/12a_reassure.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、実音声AudioLockと11の末尾から切り出した0・95フレームの寄りガイド、2026-12-03"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/12b_ally.png"
+source = "12a_reassure.mp4 の編集上の最終コマ（フレーム番号95）をColabで抽出。同じ顔の寄りと視線を次の語りの開始と終了に使用"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/12b_ally.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、実音声AudioLockと12a末尾の0・95フレームの構図ガイド、2026-12-03"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/01b_upright.png"
+source = "組み込み ImageGen。添付原本から派生した胸上参照を使い、カウンターで正面胸上の背筋を伸ばした画に調整"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/01a_slouch.png"
+source = "組み込み ImageGen。01b_upright.png と同じ顔・衣装・画角・光で上背と肩を丸める"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/01a_slouch_matched.png"
+source = "組み込み ImageGen。実生成した冒頭Bの安定コマに、添付原本を参照して猫背の姿勢と視線を適用"
+license = "利用者提供画像と案件内生成物からのAI生成。ローカル制作検証用"
+
+[[asset]]
+path = "clips/01b_upright_edit.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、実音声AudioLock、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "元動画 01b_upright.mp4 は768×1344・24fps・73f・20 steps。冒頭1コマを次コマで補い、背景と顔が揃う胸上にクロップ。生成音形と元WAVの相関 r=0.93589、遅延 -8.25 ms"
+
+[[asset]]
+path = "refs/guides/02_rule.png"
+source = "組み込み ImageGen。冒頭の実生成コマと添付原本から、同じバーで片肘をカウンターにつき、レンズを見るルール説明の開始画を作成"
+license = "利用者提供画像と案件内生成物からのAI生成。ローカル制作検証用"
+
+[[asset]]
+path = "clips/02_rule.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、実音声AudioLock、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344・24fps・158f・20 steps。使用する6.0秒の範囲を1カットで寄る。生成音声と元WAVの波形相関 r=0.97726、時間差 -4.125 ms"
+
+[[asset]]
+path = "refs/guides/13a_cta.png"
+source = "02_rule.mp4 の最初のフレームを抽出。同じカウンターとランプが見える正面寄りの画に戻し、締めの二択を始めるためのガイド"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/13a_cta.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、02_ruleの冒頭構図と実音声AudioLock、2026-12-03"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/13b_sendoff.png"
+source = "13a_cta.mp4 の編集上の最終コマ（フレーム番号131）をColabで抽出し、締めの一言の構図と照明を揃えた"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/13b_sendoff.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、実音声AudioLockと13a末尾の0・71フレームの構図ガイド、2026-12-03"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/06_walk_upright.png"
+source = "組み込み ImageGen。添付原本とBlenderのカット6開始絵コンテを使い、同じ衣装でバー奥の入口に立たせる"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/03_walk_slouch.png"
+source = "組み込み ImageGen。06_walk_upright.png の画角、位置と衣装を固定して肩・背筋・視線を下げる"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/06_walk_upright_end.png"
+source = "組み込み ImageGen。歩きの開始画像と同じ固定カメラで、奥の入口から手前のスツール脇に移動した終点"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/03_walk_slouch_end.png"
+source = "組み込み ImageGen。06_walk_upright_end.png と同じ位置、衣装、照明で背中と肩を丸め、視線を落とした終点"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/06_walk_upright_mid.png"
+source = "組み込み ImageGen。入口の開始ガイドと実生成の到着付近を使い、同じ固定カメラのまま通路中央を歩く中間姿勢を作成"
+license = "利用者提供画像と案件内生成物からのAI生成。ローカル制作検証用"
+
+[[asset]]
+path = "clips/06_walk_upright.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と同一画角のガイド3枚、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344・24fps・158f・20 steps。ガイドを0、71、143フレームに適用。使用する6.0秒で入口からスツール脇まで全身を見せる再生成テイク"
+
+[[asset]]
+path = "refs/guides/03_walk_slouch_mid.png"
+source = "組み込み ImageGen。06_walk_upright_mid.png の位置・服・光を保ち、肩と上背を丸めて視線を落とした中間姿勢を作成"
+license = "利用者提供画像と案件内生成物からのAI生成。ローカル制作検証用"
+
+[[asset]]
+path = "clips/03_walk_slouch.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と同一画角のガイド3枚、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344・24fps・158f・20 steps。背筋側と同じ0、71、143フレームの位置を使用。使用6.0秒で入口からスツール脇まで全身を見せる"
+
+[[asset]]
+path = "refs/guides/07_sit_upright.png"
+source = "組み込み ImageGen。添付原本とBlenderのカット7絵コンテを使い、左斜めのスツール脇に立たせる"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/04_sit_slouch.png"
+source = "組み込み ImageGen。07_sit_upright.png の顔・金の星・衣装・画角を固定し、着席前に背中を丸めて視線を落とす"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/07_sit_upright_end.png"
+source = "組み込み ImageGen。着席の開始画像と同じ固定カメラで、スツールに背筋を伸ばして座り終えた姿勢を作る"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/04_sit_slouch_end.png"
+source = "組み込み ImageGen。生成済みの07_sit_upright.mp4の3.583秒のフレームから、画角・衣装・小物・視線と表情を合わせて上背と肩を丸める"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "clips/07_sit_upright.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と開始・終了の Add Guide、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344・24fps・124f・20 steps。使用する4.0秒の範囲で固定カメラのまま着席。3.583秒の顔・姿勢・画角を猫背の終了ガイドに使用"
+
+[[asset]]
+path = "clips/04_sit_slouch.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と開始・終了の Add Guide、2026-12-02"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+note = "768×1344・24fps・107f・20 steps。使用する3.75秒の範囲で固定カメラのまま着席。背筋側の実生成映像を終了ガイドの基準にした再生成テイク"
+
+[[asset]]
+path = "refs/08a_compare.png"
+source = "04_sit_slouch.mp4 と 07_sit_upright.mp4 のフレーム番号86を同じクロップで左右に合成"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/05_verdict.png"
+source = "04_sit_slouch.mp4 の着席後のフレーム番号86から、同じドレスと照明を保った胸上の判定カット用に抽出"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/05_verdict.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と実音声AudioLock、同一着席構図の Add Guide を0・107フレームに固定、2026-12-02の再生成版"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/08b_verdict.png"
+source = "07_sit_upright.mp4 の着席後のフレーム番号86から、比較直後の台詞へ視線と照明をつなぐために抽出"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/08b_verdict.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA と実音声AudioLock、背筋側の同一着席構図の Add Guide を0・131フレームに固定、2026-12-02の再生成版"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/09a_neck.png"
+source = "組み込み ImageGen。添付原本と斜め顔の参照から、左耳と首筋の動きが見える横顔を作成"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/09b_shoulders.png"
+source = "組み込み ImageGen。カウンターの胸上ガイドから、両肩と鎖骨の動きが見える開始画を作成"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/09a_neck_end.png"
+source = "組み込み ImageGen。09a_neck.png と同じ横顔・照明で、後頭部を上へ伸ばし、顎を軽く引いた終点"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "clips/09a_neck.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、横顔のガイドのみで0・107フレームを固定、2026-12-02の再生成版。編集では別収録の台詞を重ねる"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/09b_shoulders_end.png"
+source = "組み込み ImageGen。09b_shoulders.png と同じ画角・衣装で、息を吐いて両肩を下げた終点"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "clips/09b_shoulders.mp4"
+source = "Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、肩の寄りのガイドのみで0・53フレームを固定、2026-12-02の再生成版。別録の台詞に元の実演音を重ねる"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "refs/guides/09c_heels.png"
+source = "組み込み ImageGen。歩きの終点ガイドと添付原本を参照し、バーの木床にかかとが着く足元を作成"
+license = "利用者提供画像からのAI生成。ローカル制作用"
+
+[[asset]]
+path = "refs/guides/09c_heels_end.png"
+source = "06_walk_upright.mp4 のフレーム番号132から、かかとの挿入カットが全身へ移る映像の終点を抽出"
+license = "生成元映像と同条件。ローカル制作検証用"
+
+[[asset]]
+path = "clips/09c_heels_edit.mp4"
+source = "09c_heels.mp4（Google Colab L4、ComfyUI 0.47.0、MiniMax-H3 Ref2VA、足元と全身の Add Guide を0・77フレームに固定、2026-12-02）の映像を保持し、1.42秒から後段の足音を抑えた編集版"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像。ローカル制作検証用"
+
+[[asset]]
+path = "audio/score/amber_bar_jazz.wav"
+source = "本編用に soundtrack.py で作曲・合成した76秒のオリジナル音源"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/shutter.wav"
+source = "soundtrack.py による合成シャッター音"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/ice_chime.wav"
+source = "soundtrack.py による合成の氷の音"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/verdict_kick.wav"
+source = "soundtrack.py による合成キック"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/comparison_chime.wav"
+source = "soundtrack.py による合成の比較切替音"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/comment_chime.wav"
+source = "soundtrack.py による合成通知音"
+license = "案件内で作成。外部素材なし"
+
+[[asset]]
+path = "audio/score/last_piano.wav"
+source = "soundtrack.py による締めの鍵盤音"
+license = "案件内で作成。外部素材なし"

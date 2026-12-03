@@ -1,0 +1,354 @@
+# 本編76秒の編集ショット表。h3_* と caption は生成・編集用の補足。
+[project]
+title = "顔も服も同じ。変えたのは背筋だけ"
+width = 768
+height = 1344
+fps = 24
+
+[voice]
+character = "quiconda"
+
+[voice.directions]
+01b_upright = "自然な会話の速さで短く切り出す。『だけ』を軽く落とし、小さな笑みを含める。"
+02_rule = "『いい？』を軽く弾ませて相手を待つ。『背筋だけ』に小さく力を置き、言い切る。"
+05_verdict = "『お疲れさん』を軽く立て、一拍おいて『悪いけど』を低く短く添える。"
+08b_verdict = "最初の二句は口語のテンポでつなぐ。『別人でしょう？』に親しげな茶目っ気を出す。"
+09a_neck = "常連に実演する口調。『耳の後ろ』をはっきり言い、天井へ視線を誘う間を取る。"
+09b_shoulders = "『肩は』で短く区切り、『落とす』は力を抜いた低い声で言う。"
+09c_heels = "『かかとから』を明瞭に。『歩きなさい』を笑みを含んで言い切り、『これだけ』は軽く添える。"
+11_turn = "『ちょっと』を軽く弾ませてたしなめる。二文目は低い声の芯を保ち、『ママ』に茶目っ気を乗せる。"
+12a_reassure = "話す速さをわずかにゆるめる。『誰かのため』を静かに言い、語尾を柔らかく落とす。"
+12b_ally = "最初の『自分が』で息を置き、『味方』を自然に立てて隣にいる相手へ伝える。"
+13b_sendoff = "見送りの距離感で話す。『少しだけ』を柔らかく、最後の『帰りなさい』を中低音で親しげに言い切る。"
+
+[audio]
+bgm = "audio/score/amber_bar_jazz.wav"
+bgm_gain = 0.30
+trim_narration_silence = false
+
+[[audio.sfx]]
+file = "audio/score/shutter.wav"
+shot = "01b_upright"
+at = 0.0
+gain = 0.28
+
+[[audio.sfx]]
+file = "audio/score/ice_chime.wav"
+shot = "02_rule"
+at = 0.08
+gain = 0.24
+
+[[audio.sfx]]
+file = "audio/score/verdict_kick.wav"
+shot = "05_verdict"
+at = 0.05
+gain = 0.20
+
+[[audio.sfx]]
+file = "audio/score/comparison_chime.wav"
+shot = "08a_compare"
+at = 0.0
+gain = 0.27
+
+[[audio.sfx]]
+file = "audio/score/comment_chime.wav"
+shot = "10_comment"
+at = 0.43
+gain = 0.25
+
+[[audio.sfx]]
+file = "audio/score/last_piano.wav"
+shot = "13b_sendoff"
+at = 1.65
+gain = 0.23
+
+[finish]
+fade_out = 0.45
+
+[[shots]]
+id = "01a_slouch"
+backend = "image"
+src = "refs/guides/01a_slouch_matched.png"
+duration = 0.5
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "01b_upright"
+backend = "clip"
+src = "clips/01b_upright_edit.mp4"
+duration = 2.75
+keep_audio = false
+transition = "cut"
+narration = "姿勢、変えただけ。"
+narration_src = "audio/narration/01b_upright.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "姿勢、変えただけ。"
+h3_level = "C"
+h3_frames = 73
+h3_audio_lock = true
+h3_scene = "50mm eye-level locked-off chest-up, aligned to the slouch framing. Shoulders settle, neck lengthens and chin tucks slightly. Start with a fraction of stillness, then say the hook directly to the lens."
+
+[[shots]]
+id = "02_rule"
+backend = "clip"
+src = "clips/02_rule.mp4"
+duration = 6.0
+keep_audio = false
+transition = "cut"
+narration = "いい？ 顔も服も、今日は変えないの。変えるのは背筋だけ。"
+narration_src = "audio/narration/02_rule.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "ルール：顔も服も同じ／変えるのは背筋だけ"
+h3_level = "B"
+h3_frames = 158
+h3_audio_lock = true
+h3_scene = "35mm eye-level waist-up into a shallow push toward chest-up. One elbow rests on the counter at the edge of frame, eyes on the lens, restrained dry smile. Hold the last phrase directly into the lens."
+
+[[shots]]
+id = "03_walk_slouch"
+backend = "clip"
+src = "clips/03_walk_slouch.mp4"
+duration = 6.0
+keep_audio = true
+audio_gain = 0.75
+transition = "cut"
+caption = "検証1 猫背"
+h3_level = "C"
+h3_frames = 158
+h3_audio_lock = false
+h3_scene = "Fixed slightly low 35mm full-body view from the audience side, warm doorway deep left and counter on the right. From the threshold, walk at an even pace toward the foreground stool with a rounded upper back, short narrow steps and lowered gaze. The dress hem and floor remain in view continuously."
+
+[[shots]]
+id = "04_sit_slouch"
+backend = "clip"
+src = "clips/04_sit_slouch.mp4"
+duration = 3.75
+keep_audio = true
+audio_gain = 0.50
+transition = "cut"
+caption = "第一印象：お疲れさん？"
+h3_level = "C"
+h3_frames = 107
+h3_audio_lock = false
+h3_scene = "50mm three-quarter fixed camera from the audience side, with the stool and the wine glass along the same counter edge as the upright shot. In one continuous movement, lower onto the stool, let the upper back round and both shoulders roll forward, and settle with gloved hands on her lap. In the settled pose she keeps her eyes on the same mark slightly to camera-right, with the same relaxed closed-mouth expression as the upright comparison."
+
+[[shots]]
+id = "05_verdict"
+backend = "clip"
+src = "clips/05_verdict.mp4"
+duration = 4.5
+keep_audio = false
+transition = "cut"
+narration = "今の、お疲れさんにしか見えないわ。悪いけど。"
+narration_src = "audio/narration/05_verdict.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "お疲れさんにしか見えない"
+h3_level = "C"
+h3_frames = 124
+h3_audio_lock = true
+h3_scene = "Her gaze lifts slightly off the lower right of the frame to meet the lens. Small dry smile and a quick lift of the brows, delivery light and crisp."
+
+[[shots]]
+id = "06_walk_upright"
+backend = "clip"
+src = "clips/06_walk_upright.mp4"
+duration = 6.0
+keep_audio = true
+audio_gain = 0.75
+transition = "cut"
+caption = "検証2 背筋"
+h3_level = "C"
+h3_frames = 158
+h3_audio_lock = false
+h3_scene = "Fixed slightly low 35mm full-body view from the audience side, warm doorway deep left and counter on the right. From the threshold, walk at an even pace toward the foreground stool with lowered shoulders, long neck, slightly tucked chin and natural heel-to-toe steps. The dress hem and floor remain in view continuously."
+
+[[shots]]
+id = "07_sit_upright"
+backend = "clip"
+src = "clips/07_sit_upright.mp4"
+duration = 4.0
+keep_audio = true
+transition = "cut"
+caption = "同じ顔。同じドレス。"
+h3_level = "C"
+h3_frames = 124
+h3_audio_lock = false
+h3_scene = "50mm three-quarter locked waist-up from the audience side, with the stool and the wine glass along the same counter edge as the slouch shot. Settle on the stool with shoulders dropped and neck long. Modest smile, warm left-ear and nape edge light."
+
+[[shots]]
+id = "08a_compare"
+backend = "image"
+src = "refs/08a_compare.png"
+duration = 1.0
+keep_audio = false
+transition = "cut"
+
+[[shots]]
+id = "08b_verdict"
+backend = "clip"
+src = "clips/08b_verdict.mp4"
+duration = 5.5
+keep_audio = false
+transition = "cut"
+narration = "同じ顔。同じドレス。なのに、もう別人でしょう？"
+narration_src = "audio/narration/08b_verdict.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "なのに、別人"
+h3_level = "C"
+h3_frames = 141
+h3_audio_lock = true
+h3_scene = "Her gaze lifts to the lens with a warm knowing smile. Hold the upright seated posture and give the verdict a moment to land."
+
+[[shots]]
+id = "09a_neck"
+backend = "clip"
+src = "clips/09a_neck.mp4"
+duration = 4.5
+keep_audio = false
+transition = "cut"
+narration = "やり方は三つよ。耳の後ろを、天井に近づける。"
+narration_src = "audio/narration/09a_neck.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "1 耳の後ろを天井へ"
+h3_level = "C"
+h3_frames = 124
+h3_audio_lock = false
+h3_scene = "Locked 85mm close profile from the shoulder up. The ear and back of the neck remain visible throughout. Starting from the first pose, gradually lift the crown a small clear distance and tuck the chin lightly, so the back of the neck lengthens. The shoulders and framing stay fixed. Hold the longer line for the last beat."
+
+[[shots]]
+id = "09b_shoulders"
+backend = "clip"
+src = "clips/09b_shoulders.mp4"
+duration = 2.25
+keep_audio = true
+audio_gain = 2.50
+transition = "cut"
+narration = "肩は、落とす。"
+narration_src = "audio/narration/09b_shoulders.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "2 肩は落とす"
+h3_level = "C"
+h3_frames = 56
+h3_audio_lock = false
+h3_scene = "Locked 85mm close-up of shoulders and collarbones above the gown's velvet neckline, slightly above shoulder height. Show the shoulders rising together a small distance, then softly dropping on one exhale. Keep both shoulders and the same neckline in frame throughout."
+
+[[shots]]
+id = "09c_heels"
+backend = "clip"
+src = "clips/09c_heels_edit.mp4"
+duration = 3.25
+keep_audio = true
+audio_gain = 0.50
+transition = "cut"
+narration = "かかとから歩きなさい。これだけ。"
+narration_src = "audio/narration/09c_heels.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "3 かかとから歩く"
+h3_level = "C"
+h3_frames = 90
+h3_audio_lock = false
+h3_scene = "Begin at floor level on the moving velvet hem and the first black heel touching the floor before the toe. Swiftly pull back and tilt upward in one smooth move as she takes a second heel-to-toe step, so the shot finishes head-to-hem beside the stool. Keep the wood floor and bar in the same positions in the space."
+
+[[shots]]
+id = "10_comment"
+backend = "clip"
+src = "clips/10_comment.mp4"
+duration = 3.5
+keep_audio = false
+transition = "cut"
+caption = "でも、自信なくて体が丸まっちゃう…"
+h3_level = "B"
+h3_frames = 107
+h3_audio_lock = false
+h3_scene = "35mm locked eye-level medium shot behind the counter. The host lowers both eyes to the lower center as if reading. A face-down plain phone rests on the counter. Her face settles into attentive tenderness. Space for an editorial card."
+
+[[shots]]
+id = "11_turn"
+backend = "clip"
+src = "clips/11_turn.mp4"
+duration = 6.0
+keep_audio = false
+transition = "cut"
+narration = "ちょっと置きなさい。自分を殴るのは、今日はママの仕事よ。"
+narration_src = "audio/narration/11_turn.wav"
+narration_delay = 0.3
+fit_narration = false
+caption = "ちょっと置きなさい。"
+h3_level = "C"
+h3_frames = 158
+h3_audio_lock = true
+h3_scene = "50mm eye-level chest-up into a gentle push. Start just after she lifts her gaze from the comment to the lens. Hold the eyeline in a silent breath for 0.3 seconds, then speak. Pause briefly after the first sentence for a natural brief blink and deliver the rest gently with protective warmth."
+
+[[shots]]
+id = "12a_reassure"
+backend = "clip"
+src = "clips/12a_reassure.mp4"
+duration = 4.0
+keep_audio = false
+transition = "cut"
+narration = "姿勢は、誰かのために盛るものじゃないの。"
+narration_src = "audio/narration/12a_reassure.wav"
+narration_delay = 0.0
+fit_narration = false
+h3_level = "C"
+h3_frames = 107
+h3_audio_lock = true
+h3_scene = "85mm eye-level locked close-up, soft amber bokeh. Both eyes stay on the lens with a small reassuring smile and calm slower timing. Settle after the first sentence."
+
+[[shots]]
+id = "12b_ally"
+backend = "clip"
+src = "clips/12b_ally.mp4"
+duration = 4.0
+keep_audio = false
+transition = "cut"
+narration = "自分が、自分の味方でいられるようにする道具よ。"
+narration_src = "audio/narration/12b_ally.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "自分の味方でいるための道具"
+h3_level = "C"
+h3_frames = 107
+h3_audio_lock = true
+h3_scene = "85mm eye-level close-up with matching frame, light and eyeline, anchored by the approved end pose of the preceding shot. A tiny beat and natural blink at the breath, then a quiet sincere smile."
+
+[[shots]]
+id = "13a_cta"
+backend = "clip"
+src = "clips/13a_cta.mp4"
+duration = 5.5
+keep_audio = false
+transition = "cut"
+narration = "猫背と、伸びた背筋。どっちが好印象か、コメントしなさい。"
+narration_src = "audio/narration/13a_cta.wav"
+narration_delay = 0.0
+fit_narration = false
+caption = "どっちが好印象？ コメントして"
+h3_level = "B"
+h3_frames = 141
+h3_audio_lock = true
+h3_scene = "35mm waist-up frontal with a barely perceptible push in. Eyes into the lens, a small playful lift of both brows as the familiar dry wit returns."
+
+[[shots]]
+id = "13b_sendoff"
+backend = "clip"
+src = "clips/13b_sendoff.mp4"
+duration = 3.0
+keep_audio = false
+transition = "cut"
+narration = "今夜は、少しだけ高く帰りなさい。"
+narration_src = "audio/narration/13b_sendoff.wav"
+narration_delay = 0.0
+fit_narration = false
+h3_level = "C"
+h3_frames = 73
+h3_audio_lock = true
+h3_scene = "35mm waist-up finishing a barely perceptible push in on the same axis. Eyes on the lens, warm smile, the left gold crescent earring catches a small amber highlight as she finishes."

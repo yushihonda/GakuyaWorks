@@ -57,6 +57,10 @@ def find_exe(name: str, required: bool = True) -> Path | None:
         Path("/opt/homebrew/bin") / name,
         Path("/usr/local/bin") / name,
     ]
+    if os.name == "nt" and name in {"ffmpeg", "ffprobe"} and os.environ.get("LOCALAPPDATA"):
+        winget = Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet"
+        candidates.append(winget / "Links" / f"{name}.exe")
+        candidates.extend(sorted((winget / "Packages").glob(f"Gyan.FFmpeg*/ffmpeg-*/bin/{name}.exe"), reverse=True))
     return _find(f"L3D_{name.upper()}", [name], candidates, name, required)
 
 

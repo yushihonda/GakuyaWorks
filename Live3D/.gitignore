@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+output/
+projects/**/refs/
+projects/**/clips/
+projects/**/audio/
+*.mp4
+*.wav
+voices/
+*.mp3
+tools/blockout/
