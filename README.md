@@ -18,3 +18,5 @@ Gitには制作手順、コード、案件設定を含めます。生成した�
 ## クイコンダママ
 
 [スナック ママゾネスの共通設定](Live3D/characters/quiconda/README.md) と [承認済みの声](Voice/characters/quiconda/README.md) を、恋愛・失恋相談で共用します。
+
+[第1弾「失恋回」の生成・編集手順](Live3D/projects/short/onee-bar-shitsuren/README.md) から、今回の台詞・字幕・編集尺を使えます。
