@@ -17,17 +17,22 @@ import re
 import tomllib
 from pathlib import Path
 
+from .assemble import timeline
 from .config import Project, resolve_asset
 from .shots import Plan
-from .tools import ROOT, find_exe, log, probe_duration, run
+from .tools import ROOT, find_exe, has_audio, log, probe_duration, run
 
 PHOTO_BACKENDS = ("clip", "image")
 
 
-def _luma(video: Path) -> dict[str, float]:
+def _segment(video: Path, start: float, duration: float) -> list[str | Path]:
+    return ["-ss", f"{start:.6f}", "-t", f"{duration:.6f}", "-i", video]
+
+
+def _luma(video: Path, start: float, duration: float) -> dict[str, float]:
     res = run(
         [
-            find_exe("ffmpeg"), "-hide_banner", "-loglevel", "error", "-i", video,
+            find_exe("ffmpeg"), "-hide_banner", "-loglevel", "error", *_segment(video, start, duration),
             "-vf", "fps=4,scale=320:-2,signalstats,metadata=mode=print:file=-",
             "-an", "-f", "null", "-",
         ],
@@ -39,11 +44,11 @@ def _luma(video: Path) -> dict[str, float]:
     return {key: sum(v) / len(v) for key, v in values.items() if v}
 
 
-def _detect(video: Path) -> tuple[float, float]:
+def _detect(video: Path, start: float, duration: float) -> tuple[float, float]:
     """(真っ黒な時間の合計, 止まっている時間の合計) を秒で返す。"""
     res = run(
         [
-            find_exe("ffmpeg"), "-hide_banner", "-loglevel", "info", "-i", video,
+            find_exe("ffmpeg"), "-hide_banner", "-loglevel", "info", *_segment(video, start, duration),
             "-vf", "blackdetect=d=0.25:pix_th=0.08,freezedetect=n=-55dB:d=1.5",
             "-an", "-f", "null", "-",
         ],
@@ -53,8 +58,7 @@ def _detect(video: Path) -> tuple[float, float]:
     # 静止が動画の最後まで続くと終了の記録が出ないので、開始と終了を突き合わせて数える
     starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", res.stderr)]
     ends = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", res.stderr)]
-    total = probe_duration(video)
-    frozen = sum((ends[i] if i < len(ends) else total) - start for i, start in enumerate(starts))
+    frozen = sum((ends[i] if i < len(ends) else duration) - at for i, at in enumerate(starts))
     return black, frozen
 
 
@@ -101,6 +105,10 @@ def _used_assets(project: Project) -> list[Path]:
 
 def run_qc(project: Project, quality: str, plans: list[Plan]) -> list[dict]:
     out_dir = project.out_dir(quality)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    final = project.existing_video(quality)
+    has_final = final.is_file()
+    starts, _ = timeline(plans)
     issues: list[dict] = []
 
     def add(level: str, shot: str, message: str) -> None:
@@ -109,16 +117,17 @@ def run_qc(project: Project, quality: str, plans: list[Plan]) -> list[dict]:
     for plan in plans:
         shot = plan.shot
         shot_dir = out_dir / "shots" / shot.id
-        video = shot_dir / "shot.mp4"
+        video = final if has_final else shot_dir / "shot.mp4"
+        start = starts[shot.id] if has_final else 0.0
         if not video.is_file():
             add("error", shot.id, "まだ出力されていません")
             continue
 
-        black, frozen = _detect(video)
+        black, frozen = _detect(video, start, plan.duration)
         if black > 0.0:
             add("warn", shot.id, f"真っ黒なコマが合計 {black:.1f} 秒あります")
         if shot.backend in PHOTO_BACKENDS:
-            luma = _luma(video)
+            luma = _luma(video, start, plan.duration)
             avg, low, high = luma.get("YAVG", 0.0), luma.get("YLOW", 0.0), luma.get("YHIGH", 0.0)
             if high >= 228:
                 add("warn", shot.id, f"白飛び気味: 画面の1割以上がほぼ真っ白です（上位の明るさ {high:.0f}/235）")
@@ -131,16 +140,20 @@ def run_qc(project: Project, quality: str, plans: list[Plan]) -> list[dict]:
             if shot.backend != "image" and frozen > 0.0:
                 add("warn", shot.id, f"絵が止まっている区間が合計 {frozen:.1f} 秒あります")
 
-        if shot.keep_audio and not (shot_dir / "shot_audio.wav").is_file():
-            add("warn", shot.id, "keep_audio = true ですが、元動画に音声トラックがありません")
+        if shot.keep_audio:
+            source_has_audio = (
+                has_audio(resolve_asset(project, shot.raw["src"]))
+                if has_final else (shot_dir / "shot_audio.wav").is_file()
+            )
+            if not source_has_audio:
+                add("warn", shot.id, "keep_audio = true ですが、元動画に音声トラックがありません")
 
         if plan.narration is not None:
             over = shot.narration_delay + probe_duration(plan.narration) - plan.duration
             if over > 0.05:
                 add("warn", shot.id, f"ナレーションが尺より {over:.1f} 秒長く、次のショットにかぶります（fit_narration = true か duration を延ばす）")
 
-    final = out_dir / "final.mp4"
-    if final.is_file():
+    if has_final:
         loud = _loudness(final)
         target = float(project.finish["loudness"])
         if loud is None:

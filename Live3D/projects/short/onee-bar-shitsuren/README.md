@@ -2,9 +2,11 @@
 
 [制作メモ](brief.md) と [クイコンダママの共通設定](../../../characters/quiconda/README.md) に沿った、全7カット・29.13秒の縦動画です。[台詞・演技指示](../../../../Voice/projects/short/onee-bar-shitsuren/README.md) は Voice 側で管理します。
 
+[look.toml](look.toml) と `refs/` がこの回の衣装・メイク・撮影空間とカメラ別の参照です。
+
 ## 既存素材で編集する
 
-共通の参照WAV・参照画像と、案件ごとの採用WAV・生成クリップは、SHA-256 付きの採用設定と対応したローカル素材です。承認済みWAVは Voice 側の `narration/`、MiniMax-H3 の元クリップはこのフォルダの `clips/cut02.mp4`〜`cut07.mp4` に置きます。`cut01` は黒画面と金文字をローカルで描画します。
+共通の参照WAV・この回専用の参照画像と、案件ごとの採用WAV・生成クリップは、SHA-256 付きの採用設定と対応したローカル素材です。承認済みWAVは Voice 側の `narration/`、MiniMax-H3 の元クリップはこのフォルダの `clips/cut02.mp4`〜`cut07.mp4` に置きます。`cut01` は黒画面と金文字をローカルで描画します。
 
 GakuyaWorks のルートで実行します。編集には Windows の日本語フォント、FFmpeg、Pillow、NumPy、OpenCV を使用します。
 
@@ -16,7 +18,7 @@ python -X utf8 "$episode/render_edit.py"
 .\Live3D\bin\studio.cmd qc short/onee-bar-shitsuren -q final
 ```
 
-完成した MP4 は `Live3D/output/short/onee-bar-shitsuren/final/final.mp4`、対応する音声は同じフォルダの `mix.wav` です。
+字幕付きの中間素材は `Live3D/output/short/onee-bar-shitsuren/work/edited/` に置きます。完成した MP4 は `Live3D/output/short/onee-bar-shitsuren/final/スナック ママゾネス 第1弾 失恋回.mp4`、完成尺の音声は `Voice/projects/short/onee-bar-shitsuren/narration/失恋回_完成尺.wav` に保存します。
 
 ## 映像を生成する
 

@@ -7,6 +7,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import __version__, assemble as assemble_mod, media as media_mod, qc as qc_mod, review as review_mod, shots as shots_mod
 from . import x_post
@@ -83,8 +84,14 @@ def cmd_build(args) -> int:
     project = load_project(args.project)
     log(f"== {project.name}: {project.title}（品質 {args.quality}） ==")
     plans = shots_mod.make_plans(project)
-    files = [shots_mod.render_shot(project, plan, args.quality, force=args.force) for plan in plans]
-    assemble_mod.assemble(project, args.quality, plans, files)
+    output = project.out_dir(args.quality)
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".studio-shots-", dir=output) as tmp:
+        files = [
+            shots_mod.render_shot(project, plan, args.quality, force=args.force, shots_dir=Path(tmp))
+            for plan in plans
+        ]
+        assemble_mod.assemble(project, args.quality, plans, files)
     log("")
     errors = qc_mod.report(qc_mod.run_qc(project, args.quality, plans))
     if errors:
@@ -175,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("shot")
     p.set_defaults(func=cmd_shot)
 
-    p = sub.add_parser("build", help="全ショットをつないで final.mp4 まで作る")
+    p = sub.add_parser("build", help="全ショットをつないで作品名付きの MP4 を作る")
     common(p)
     p.set_defaults(func=cmd_build)
 

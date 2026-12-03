@@ -4,9 +4,6 @@ venue = "スナック ママゾネス"
 voice_character = "quiconda"
 themes = ["恋愛", "失恋"]
 
-[visual]
-prompt = "The fictional Japanese drag bar host Quiconda keeps exactly the face and styling of <Picture 1>: mature defined jaw, high sculpted raven-black crown and big glossy waves over her anatomical left shoulder, one red ruby earring in the exposed anatomical right ear, dramatic plum-and-gold drag makeup and berry lipstick, deep crimson sequin gown with structured shoulders, black velvet trim and black satin gloves. The fixed amber-lit bar has dark wood, softly blurred bottles, the warm glass lamp and a clear rocks glass with one large ice cube."
-
 [style]
 width = 1080
 height = 1920
@@ -18,23 +15,3 @@ venue_background = "#62283f"
 dialogue_background = "#421d32"
 question_background = "#ffffff"
 question_text = "#4e2f40"
-
-[visual.refs.a]
-file = "refs/quiconda_drag_a.png"
-camera = "立ち姿の浅い俯瞰"
-sha256 = "0de1c2d3b126893e5b6930d5fc9d8e03ee7bb3981f5b7bee28cc9c9ef3ef8583"
-
-[visual.refs.b]
-file = "refs/quiconda_drag_b.png"
-camera = "着席の正面ミディアム"
-sha256 = "de4d26e3183d5e9b46c9c9918061979373e5de18d8dd4b64f99b984cc0573922"
-
-[visual.refs.c]
-file = "refs/quiconda_drag_c.png"
-camera = "着席の正面アップ"
-sha256 = "29d55b3ef4db7218f494e5080a1fb4b2a94c4863558af3c5acba42921afafa3e"
-
-[visual.refs.d]
-file = "refs/quiconda_drag_d.png"
-camera = "着席の右斜め"
-sha256 = "2070c1f1a7a1c9969f27a9d150fb2a1f96cc6a689bc657606602cf7ff01e0b1f"

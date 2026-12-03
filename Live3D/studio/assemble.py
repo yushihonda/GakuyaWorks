@@ -1,14 +1,15 @@
-"""ショットをつなぎ、仕上げをかけ、音を付けて final.mp4 にする。"""
+"""ショットをつなぎ、仕上げと音を加えた作品名付きの動画を保存する。"""
 
 from __future__ import annotations
 
 import math
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from . import audio, media
 from .config import Project
 from .shots import Plan
-from .tools import ROOT, ffmpeg, log
+from .tools import ROOT, StudioError, ffmpeg, log
 
 
 def timeline(plans: list[Plan]) -> tuple[dict[str, float], float]:
@@ -75,48 +76,49 @@ def assemble(project: Project, quality: str, plans: list[Plan], files: list[Path
             filters.append(f"{current}[v{i}]concat=n=2:v=1:a=0,fps={fps},settb=AVTB{label}")
             length += plans[i].duration
         current = label
-    filters.append(f"{current}{','.join(_finish_filters(project, quality, total) + ['format=yuv420p'])}[vout]")
-    video = out_dir / "video_only.mp4"
-    ffmpeg(
-        [
-            *args,
-            "-filter_complex", ";".join(filters),
-            "-map", "[vout]",
-            "-t", f"{total:.3f}",
-            "-c:v", "libx264", "-preset", "slow" if quality == "final" else "medium",
-            "-crf", str(project.settings(quality)["crf"]),
-            "-pix_fmt", "yuv420p",
-            str(video),
-        ]
-    )
-
+    finish_filters = _finish_filters(project, quality, total)
+    finish_filters.extend((f"trim=end_frame={round(total * fps)}", "format=yuv420p"))
+    filters.append(f"{current}{','.join(finish_filters)}[vout]")
     # --- 音 ---
     items = [
         {"file": plan.narration, "at": starts[plan.shot.id] + plan.shot.narration_delay, "gain": 1.0, "role": "narration"}
         for plan in plans
         if plan.narration is not None
     ]
-    for plan in plans:
+    for plan, rendered in zip(plans, files, strict=True):
         if plan.shot.keep_audio:
-            clip_audio = out_dir / "shots" / plan.shot.id / "shot_audio.wav"
+            clip_audio = rendered.with_name("shot_audio.wav")
             if clip_audio.is_file():
                 items.append(
                     {"file": clip_audio, "at": starts[plan.shot.id], "gain": plan.shot.audio_gain, "role": "sfx"}
                 )
     items += audio.extra_items(project, starts)
-    mix = audio.mix(project, items, total, out_dir / "mix.wav")
+    mix_path = project.mix_path(quality)
+    if any(item["file"].resolve() == mix_path.resolve() for item in items):
+        raise StudioError("完成WAVの保存先には台詞やBGMの入力ファイルと別のパスを指定してください")
 
-    final = out_dir / "final.mp4"
-    ffmpeg(
-        [
-            "-i", str(video), "-i", str(mix),
-            "-map", "0:v", "-map", "1:a",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest", "-movflags", "+faststart",
-            str(final),
-        ]
-    )
-    video.unlink(missing_ok=True)
+    final = project.video_path(quality)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mix_path.parent.mkdir(parents=True, exist_ok=True)
+    with (
+        TemporaryDirectory(prefix=".studio-mux-", dir=out_dir) as video_tmp,
+        TemporaryDirectory(prefix=".studio-audio-", dir=mix_path.parent) as audio_tmp,
+    ):
+        mix = audio.mix(project, items, total, Path(audio_tmp) / "mix.wav")
+        candidate = Path(video_tmp) / "video.mp4"
+        ffmpeg(
+            [
+                *args, "-i", str(mix),
+                "-filter_complex", ";".join(filters),
+                "-map", "[vout]", "-map", f"{len(files)}:a:0",
+                "-c:v", "libx264", "-preset", "slow" if quality == "final" else "medium",
+                "-crf", str(project.settings(quality)["crf"]), "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                str(candidate),
+            ]
+        )
+        mix.replace(mix_path)
+        candidate.replace(final)
     sheet = media.video_sheet(final, out_dir / "final_sheet.jpg", total)
     log(f"\n完成: {final.relative_to(ROOT)}（{total:.1f}s, {width}x{height}, {fps}fps）")
     log(f"確認用: {sheet.relative_to(ROOT)}")

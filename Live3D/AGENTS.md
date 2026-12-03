@@ -26,7 +26,7 @@
 | 4. 結合・調整 | `bin/studio build <project>` | ショットのつなぎ・色味・明るさ・ナレーション／BGM のバランスがそろっている |
 | 5. 検査 | `bin/studio qc <project>` | NG が 0 件。注意は理由を説明できるものだけ残す |
 | 6. レビュー | `bin/studio review <project>` → 独立レビュー | 総合 8 点以上、QC の NG が 0 件、企画の必須条件を満たし、視聴を損なう破綻がない。修正を続ける条件は下記の採点手順を参照 |
-| 7. 本番出力・納品 | `bin/studio build <project> -q final` | 本番解像度で `final.mp4` と `final_sheet.jpg` を目視確認し、案件で指定した納品先に保存済み |
+| 7. 本番出力・納品 | `bin/studio build <project> -q final` | 本番解像度で作品名付きの MP4 と `final_sheet.jpg` を目視確認し、案件で指定した納品先に保存済み |
 
 - **完成動画の保存先**。ローカル限定案件は `USE_DRIVE = False` で作業し、生成物を手元の PC に持ち帰って書き出す。ドライブ納品案件は本番書き出し（`-q final`）後に `AGY_ACCOUNT=thinkar.0.ai@gmail.com gdrive mutate upload` で Google ドライブの **`本多ミュージアム`**（親フォルダ ID: `1zu-cpXPuSIMj1UYkLoB8EbTerfaDoWdY`）へ保存する。
   - **階層ルール（本番・検証とも共通）**:

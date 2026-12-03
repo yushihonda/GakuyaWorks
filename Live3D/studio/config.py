@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -82,7 +83,34 @@ class Project:
         return parts[0] if len(parts) >= 2 else ""
 
     def out_dir(self, quality: str) -> Path:
+        if not quality or quality in (".", "..") or re.search(r'[<>:"/\\|?*\x00-\x1f]', quality):
+            raise StudioError(f"不正な品質名です: {quality}")
         return OUTPUT_DIR / Path(self.name) / quality
+
+    def video_path(self, quality: str) -> Path:
+        title = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", self.title).strip(" .")
+        title = title[:100].encode("utf-8")[:225].decode("utf-8", "ignore").rstrip(" .") or "作品"
+        if title.casefold().endswith(".mp4"):
+            title = title[:-4].rstrip(" .") or "作品"
+        if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]", title.split(".")[0], re.I):
+            title = f"_{title}"
+        suffix = "" if quality == "final" else f"_{'確認用' if quality == 'draft' else quality}"
+        return self.out_dir(quality) / f"{title}{suffix}.mp4"
+
+    def existing_video(self, quality: str) -> Path:
+        path = self.video_path(quality)
+        legacy = path.with_name("final.mp4")
+        return legacy if not path.is_file() and legacy.is_file() else path
+
+    def mix_path(self, quality: str) -> Path:
+        destination = self.audio.get("mix_output") if quality == "final" else None
+        if not destination:
+            return self.out_dir(quality) / "mix.wav"
+        voice_dir = (ROOT.parent / "Voice" / "projects").resolve()
+        path = (voice_dir / str(destination)).resolve()
+        if not path.is_relative_to(voice_dir) or path.suffix.lower() != ".wav":
+            raise StudioError("audio.mix_output は Voice/projects 内の WAV を指定してください")
+        return path
 
     def settings(self, quality: str) -> dict[str, Any]:
         if quality not in self.quality:
