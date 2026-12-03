@@ -53,7 +53,7 @@ def build_package(
     reference: Path | None = None,
 ) -> None:
     out_dir = project.out_dir(quality)
-    final = out_dir / "final.mp4"
+    final = project.existing_video(quality)
     if not final.is_file():
         raise StudioError(f"先に `bin/studio build {project.name} -q {quality}` を実行してください")
 
@@ -84,7 +84,7 @@ def build_package(
     for index, plan in enumerate(plans):
         shot = plan.shot
         sheet = review_dir / f"shot_{shot.id}.jpg"
-        media.video_sheet(out_dir / "shots" / shot.id / "shot.mp4", sheet, plan.duration, count=6, cols=3, tile_width=560)
+        media.video_sheet(final, sheet, plan.duration, start=starts[shot.id], count=6, cols=3, tile_width=560)
         if index:
             at = starts[shot.id]
             prev = plans[index - 1]

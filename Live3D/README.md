@@ -292,12 +292,14 @@ bin/studio review live/my-video                # レビュー用の画像シー�
 
 `PROJECT_PATH` のあるノートでは、`PROJECT_PATH = "live/my-video"` を指定すると、Google ドライブの作業用 `Colab Notebooks/Live3D_work/projects/live/my-video/` に素材を整理できます。YuE2 と Irodori の成果物は、ダウンロードした ZIP を案件フォルダに展開します。完成動画の保存先は本番書き出しの手順に従います。
 
-出力は `output/<プロジェクト>/<品質>/` に入ります：
-- `final.mp4` … 完成動画
-- `final_sheet.jpg` … 全体から 12 コマ抜いた確認用シート
-- `shots/<id>/shot.mp4` … ショット単体
-- `qc.json` … 自動の品質検査結果
-- `review/` … レビュー用シート・依頼文・採点結果
+完成動画は `output/<プロジェクト>/<品質>/` に保存します。
+
+- `<作品名>.mp4` … 本番動画。ドラフトのファイル名には `_確認用` が付きます。
+- `final_sheet.jpg` … 全体から12コマ抜いた確認用シート
+- `mix.wav` … 音声ミックス。本番で `[audio].mix_output` を指定した案件は `Voice/projects/` 内の指定先に保存します。
+- `qc.json` と `review/` … 自動検査結果とレビュー資料
+
+`projects/` には元クリップ・参照・編集設定を保管します。字幕入りの中間素材を作る案件は `output/<プロジェクト>/work/` にまとめます。通常の `build` のショット変換は一時ファイルを使い、`studio shot` で個別に出力した場合は `shots/<id>/shot.mp4` に保存します。QCとレビューは完成動画から確認します。
 
 ### 品質・音の仕組み
 

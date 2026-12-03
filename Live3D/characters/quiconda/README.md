@@ -2,9 +2,9 @@
 
 スナック ママゾネスの店主。呼び名はクイコンダママ。恋愛・失恋相談を、茶目っ気のある中低音と短いツッコミで受け止めます。
 
-[character.toml](character.toml) に店名、芸名、カメラ別の承認画像、映像と字幕の仕様をまとめています。[音声プロファイル](../../../Voice/characters/quiconda/README.md) は Drama-3-Japanese の既存のクイコンダの声を参照します。
+[character.toml](character.toml) に店名、芸名、声のプロファイル名、シリーズ共通の字幕と出力仕様をまとめています。[音声プロファイル](../../../Voice/characters/quiconda/README.md) は Drama-3-Japanese の既存のクイコンダの声を参照します。
 
-- 映像は深紅のスパンコールドレス、紫と金のドラァグメイク、大きな黒髪のウェーブ、右耳の赤いピアス。琥珀色の照明、暗い木のカウンター、氷の入ったグラスを基準にします。
+- 衣装・髪型・メイク・空間・照明・カメラ別参照は、各回の `look.toml` と `refs/` に置きます。第1弾の設定は [失恋回のルック](../../projects/short/onee-bar-shitsuren/look.toml) にあります。
 - 恋愛・失恋相談の冒頭は黒画面の見出しと金文字の決め台詞。正面に切り替えて店名と背景なしの芸名を出し、相談は白地に梅色の文字、本編の台詞はボルドー地に淡いピンクの文字を使います。
-- 生成前に、`refs/` の承認画像と `Voice/characters/quiconda/reference.wav` をローカルの制作素材からそろえます。両プロファイルの SHA-256 で同じ素材か確認できます。
+- 生成前に、各回の `refs/` にある承認画像と `Voice/characters/quiconda/reference.wav` をローカルの制作素材からそろえます。両プロファイルの SHA-256 で同じ素材か確認できます。
 - 別の相談を作るときは、対応する `Live3D/projects/short/<案件名>/` と `Voice/projects/short/<案件名>/` を作り、台詞と演技指示を案件ごとに記録します。

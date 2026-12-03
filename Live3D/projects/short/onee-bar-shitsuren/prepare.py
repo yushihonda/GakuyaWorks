@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 import math
-import shutil
 import tarfile
 import tomllib
 import wave
@@ -53,9 +52,8 @@ def speech_seconds(path):
         return audio.getnframes() / 48000
 
 
-def prepare_video(profile, episode, shots):
+def prepare_video(visual, episode, shots):
     cues = json.loads((PROJECT / "video-cues.json").read_text(encoding="utf-8"))
-    visual = profile["visual"]
     members = []
     timeline = []
     approved = {}
@@ -68,9 +66,8 @@ def prepare_video(profile, episode, shots):
         approved[shot_id] = (source, duration, take["sha256"])
     for shot_id, shot in shots.items():
         source, duration, digest = approved[shot_id]
-        output = PROJECT / shot["narration_src"]
-        output.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, output)
+        if (PROJECT / shot["narration_src"]).resolve() != source.resolve():
+            raise ValueError(f"The project must use the approved Voice WAV: {shot_id}")
         info = {"id": shot_id, "text": shot["narration"], "duration": shot["duration"],
                 "audio_seconds": duration, "lead": shot["narration_delay"], "source_wav_sha256": digest}
         if shot_id != "cut01":
@@ -85,7 +82,7 @@ def prepare_video(profile, episode, shots):
 
     for angle in sorted({item["angle"] for item in cues}):
         ref = visual["refs"][angle]
-        source = verified(CHARACTER / ref["file"], ref["sha256"])
+        source = verified(PROJECT / ref["file"], ref["sha256"])
         members.append((source, source.name))
     timeline_file = WORK / "timeline.json"
     timeline_file.write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -116,7 +113,7 @@ def main():
     if args.mode in ("all", "voice"):
         prepare_voice(read_toml(PROFILE / "voice.toml"))
     if args.mode in ("all", "video"):
-        prepare_video(profile, episode, shots)
+        prepare_video(read_toml(PROJECT / "look.toml")["visual"], episode, shots)
 
 
 if __name__ == "__main__":

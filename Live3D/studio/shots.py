@@ -57,12 +57,14 @@ def _files_digest(paths: list[Path]) -> list[tuple[str, int, int]]:
     return out
 
 
-def make_job(project: Project, plan: Plan, quality: str) -> tuple[dict, str]:
+def make_job(
+    project: Project, plan: Plan, quality: str, *, shots_dir: Path | None = None,
+) -> tuple[dict, str]:
     """ショットを作るための条件一式（job）と、その内容を表す指紋（digest）を返す。"""
     shot = plan.shot
     settings = project.settings(quality)
     width, height = project.size(quality)
-    shot_dir = project.out_dir(quality) / "shots" / shot.id
+    shot_dir = (shots_dir or project.out_dir(quality) / "shots") / shot.id
     src = resolve_asset(project, str(shot.raw.get("src") or ""))
     job: dict = {
         "shot_id": shot.id,
@@ -93,10 +95,12 @@ def make_job(project: Project, plan: Plan, quality: str) -> tuple[dict, str]:
     return job, digest
 
 
-def render_shot(project: Project, plan: Plan, quality: str, *, force: bool = False) -> Path:
+def render_shot(
+    project: Project, plan: Plan, quality: str, *, force: bool = False, shots_dir: Path | None = None,
+) -> Path:
     """ショットを取り込み・変換して mp4 を返す。"""
     shot = plan.shot
-    job, digest = make_job(project, plan, quality)
+    job, digest = make_job(project, plan, quality, shots_dir=shots_dir)
     shot_dir = Path(job["shot_dir"])
     shot_dir.mkdir(parents=True, exist_ok=True)
     mp4 = shot_dir / "shot.mp4"

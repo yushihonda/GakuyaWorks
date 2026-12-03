@@ -195,7 +195,7 @@ def main():
     layer_dir = WORK / "graphics"
     layer_dir.mkdir(exist_ok=True)
     for shot_id in cuts:
-        destination = PROJECT / shots[shot_id]["src"]
+        destination = (PROJECT / shots[shot_id]["src"]).resolve()
         destination.parent.mkdir(exist_ok=True)
         temporary = destination.with_suffix(".tmp.mp4")
         try:

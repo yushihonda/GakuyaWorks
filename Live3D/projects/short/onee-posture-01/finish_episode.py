@@ -3,6 +3,7 @@
 import argparse
 import os
 import subprocess
+import sys
 import tomllib
 import wave
 from pathlib import Path
@@ -128,10 +129,16 @@ def overlay():
     with (PROJECT / "project.toml").open("rb") as file:
         shots = tomllib.load(file)["shots"]
     write_overlay(shots, OUTPUT / "onee_captions.ass")
+    sys.path.insert(0, str(REPO))
+    from studio.config import load_project
+
+    project = load_project("short/onee-posture-01")
+    video = project.existing_video("final")
+    filename = f"{project.video_path('final').stem}_字幕付き.mp4"
     ffmpeg(
-        "-i", "final.mp4", "-vf", "crop=756:1344,ass=onee_captions.ass",
+        "-i", video, "-vf", "crop=756:1344,ass=onee_captions.ass",
         "-c:v", "libx264", "-preset", "medium", "-crf", 17, "-pix_fmt", "yuv420p",
-        "-c:a", "copy", "-movflags", "+faststart", "onee_posture_01.mp4",
+        "-c:a", "copy", "-movflags", "+faststart", filename,
         cwd=OUTPUT,
     )
 
@@ -139,7 +146,7 @@ def overlay():
 def dialogue_track():
     with (PROJECT / "project.toml").open("rb") as file:
         shots = tomllib.load(file)["shots"]
-    output = REPO / "output" / "onee-posture-01" / "onee_dialogue_76s.wav"
+    output = REPO / "output" / "short" / "onee-posture-01" / "work" / "onee_dialogue_76s.wav"
     samples = bytearray(2 * round(sum(shot["duration"] for shot in shots) * VOICE_RATE))
     start = 0
     for shot in shots:
