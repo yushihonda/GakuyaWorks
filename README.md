@@ -14,3 +14,7 @@ python -X utf8 Shared/check.py --config-only
 Gitには制作手順、コード、案件設定を含めます。生成した動画やWAV、試聴用アーカイブはローカルの案件フォルダで管理します。既存案件の素材を配置した環境では、`python -X utf8 Shared/check.py` で参照WAVと採用テイクも検査できます。
 
 動画を追加するときは `Live3D/projects/<区分>/<動画名>/` を作ります。音声が必要になった時点で、同じ区分と動画名で `Voice/projects/<区分>/<動画名>/` を作ります。キャラクターを複数の動画に出すときは、`Voice/characters/<キャラクター>/` の声を共用します。
+
+## クイコンダママ
+
+[スナック ママゾネスの共通設定](Live3D/characters/quiconda/README.md) と [承認済みの声](Voice/characters/quiconda/README.md) を、恋愛・失恋相談で共用します。
