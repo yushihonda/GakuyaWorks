@@ -1,0 +1,31 @@
+project = "short/onee-bar-shitsuren"
+character = "quiconda"
+scene_direction = "今夜は失恋を打ち明けた相手へ、声を張らず静かに向き合う。"
+
+[approved.cut01]
+wav = "narration/cut01.wav"
+sha256 = "ed3ec75a2a7981631f45ebb781db83aaf9aff8d7a180f156473520fc113f048d"
+
+[approved.cut02]
+wav = "narration/cut02.wav"
+sha256 = "7942ce923a2e8e4f9005cbee65688780eb334937085e0e0963ae9d0a4dc78899"
+
+[approved.cut03]
+wav = "narration/cut03.wav"
+sha256 = "d1dff6c73467057ec312193f67ad6198bd0e6da97f81c01c30a1c4ac0ac872d7"
+
+[approved.cut04]
+wav = "narration/cut04.wav"
+sha256 = "d64062667539b1ecf968d25ab8d60af825e2e8c7128002371628acd1ce17d42d"
+
+[approved.cut05]
+wav = "narration/cut05.wav"
+sha256 = "dad91bba4975e5f7cc1c5e41c9667b830a35e70880145a2138d5915d69b6c94d"
+
+[approved.cut06]
+wav = "narration/cut06.wav"
+sha256 = "19bd2f0c6640415b9fd91dd1652b214e966882492d08effe6256187b39874cd8"
+
+[approved.cut07]
+wav = "narration/cut07.wav"
+sha256 = "bea6da200797996dc9805691c7818b53c11dd8d82ab6437eda48a568f3efd25a"

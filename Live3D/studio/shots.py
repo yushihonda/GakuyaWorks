@@ -32,7 +32,10 @@ def make_plans(project: Project) -> list[Plan]:
             src = resolve_asset(project, str(shot.raw.get("src") or ""))
             duration = max(0.1, probe_duration(src) - float(shot.raw.get("start", 0.0)))
         if shot.narration_src:
-            narration = audio.narration_file(project, shot.narration_src)
+            if project.audio.get("trim_narration_silence", True):
+                narration = audio.narration_file(project, shot.narration_src)
+            else:
+                narration = resolve_asset(project, shot.narration_src)
         elif shot.narration:
             narration = audio.narration_wav(project, shot.narration)
         else:

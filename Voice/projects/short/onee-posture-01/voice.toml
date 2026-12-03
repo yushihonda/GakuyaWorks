@@ -1,0 +1,6 @@
+project = "short/onee-posture-01"
+character = "quiconda"
+
+[approved.13a_cta]
+wav = "approved/13a_cta.wav"
+sha256 = "9a0b3d138a193a593cbb8b3e5e65df1a7de9c62316c0dd2595369417aff920e2"

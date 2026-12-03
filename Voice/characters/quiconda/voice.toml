@@ -1,0 +1,18 @@
+name = "クイコンダママ"
+engine = "Drama-3-Japanese"
+checkpoint_repo = "norrskain/Drama-3-Japanese-ComfyUI"
+checkpoint_revision = "675f34a7292486d0a53d28413c7fa49423edd0ba"
+node_revision = "cb44d7cbbe80f51611153579df58da69ee9dc01f"
+license = "Fish Audio Community License 1.0"
+approved_on = 2026-12-03
+seed = 1862
+reference_wav = "reference.wav"
+reference_sha256 = "28dd754af6218381ca8529da97a41dfd107729732613a1e0abdfbe8bd47481e5"
+reference_text = "ちょっと置きなさい。自分を殴るのは、今日はママの仕事よ。"
+voice = "ハスキーで張りのある成人男性の中低音。夜のバーで顔なじみの常連に直接しゃべる。上品で茶目っ気があり、声を張らず、普段の会話のリズム。"
+
+[approved_cta]
+wav = "cta-approved.wav"
+sha256 = "9a0b3d138a193a593cbb8b3e5e65df1a7de9c62316c0dd2595369417aff920e2"
+text = "猫背と、伸びた背筋。どっちが好印象か、コメントしなさい。"
+direction = "冒頭の二択は軽く流す。『どっち』だけ小さく弾ませて返事を待つ。最後は声を張らず、笑みを含んで親しげに言い切る。普段の会話のリズム。"

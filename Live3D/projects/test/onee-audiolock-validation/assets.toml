@@ -1,0 +1,31 @@
+# test/onee-audiolock-validation 素材・出所・ライセンス記録
+
+[[asset]]
+path = "audio/onee-final.wav"
+source = "Google Colab / Aratako Irodori-TTS-v4-Large（2026-12-02生成、selected_take=chuckle.wav）"
+license = "Gemma Terms of Use。ローカル検証限定・非公開"
+note = "台詞: やだ、何それ。🤭そういうとこ好きよ。4.200秒、48kHz mono、SHA-256 cbf290ce1cc3963a3c1aa5ec032128c81668ac1f68cc968b81d9d3d5deb6224e、seed 20261233、40 steps、fp32。詳細は audio/onee-final.wav.json"
+
+[[asset]]
+path = "../../short/onee-posture-01/refs/quiconda_source.png"
+source = "利用者添付「上品な占いママ.png」"
+license = "利用者提供。ローカル制作検証用"
+note = "<Picture 1>。添付原本を最優先参照"
+
+[[asset]]
+path = "../../short/onee-posture-01/refs/quiconda_chest.png"
+source = "添付原本から組み込み ImageGen で派生"
+license = "利用者提供画像からのAI生成。ローカル制作検証用"
+note = "<Picture 2>。胸上で両目と口元を確認"
+
+[[asset]]
+path = "../../short/onee-posture-01/refs/quiconda_left_3q.png"
+source = "添付原本から組み込み ImageGen で派生"
+license = "利用者提供画像からのAI生成。ローカル制作検証用"
+note = "<Picture 3>。左斜めで星と三日月を確認"
+
+[[asset]]
+path = "clips/onee_01_reaction.mp4"
+source = "Google Colab NVIDIA L4 / ComfyUI 0.47.0 (89f6f3d) / MiniMax-H3 Ref2VA + Native Audio Latent Lock（2026-12-02）"
+license = "MiniMax-H3 ライセンス準拠。AI生成映像・ローカル検証限定・非公開"
+note = "768x1344、24fps、107f、20 steps、CFG 1.0、Turbo OFF、int8_convrot + fp16 Video VAE、AudioLock 1.0、seed 2026120201、参照3枚、ref_image_size=match、生成20分。生成音声と採用WAVの相関 r=0.96466、生成音声が4.125ms先行。冒頭は引き、後半は胸上寄り"

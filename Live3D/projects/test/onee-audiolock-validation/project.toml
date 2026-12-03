@@ -1,0 +1,26 @@
+# test/onee-audiolock-validation: Irodori-TTS 会話音声 × MiniMax-H3 AudioLock 検証
+
+[project]
+title = "オネエ会話 AudioLock リップシンク検証"
+width = 768
+height = 1344
+fps = 24
+
+[audio]
+# H3 の生成音声は同期検証用。完成動画は原本 WAV をそのまま使用する。
+bgm = "audio/onee-final.wav"
+bgm_gain = 1.0
+
+[finish]
+fade_in = 0.0
+fade_out = 0.0
+contrast = 1.01
+saturation = 1.01
+
+[[shots]]
+id = "onee_01_reaction"
+backend = "clip"
+src = "clips/onee_01_reaction.mp4"
+duration = 4.2
+keep_audio = false
+transition = "cut"

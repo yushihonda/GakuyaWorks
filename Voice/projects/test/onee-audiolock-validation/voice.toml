@@ -1,0 +1,4 @@
+project = "test/onee-audiolock-validation"
+
+[approved.onee_01_reaction]
+wav = "approved/onee-final.wav"

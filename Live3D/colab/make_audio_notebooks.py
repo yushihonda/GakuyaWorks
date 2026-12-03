@@ -51,6 +51,8 @@ Fish Audio Drama 3 の日本語版で、説明文から声を1本作り、その
 2. その wav を同じ話者の参照にして、`LINES` の各文を同じ声で読む。
 3. 気に入った参照を残すときは、次の実行で `REDESIGN = False` にする。
 
+承認済みの声を使う場合は、`VOICE_PROFILE` に `voice.toml` のパスを指定し、参照WAVを同じフォルダに置く。`LINES` の `direction` で、強調する言葉、間、語尾を指定できる。
+
 他人の声を同意なくクローンしない。ここでの参照は、説明文から作った合成音声だけにする。
 
 ## ライセンス（Fish Audio Community License 1.0）
@@ -133,6 +135,8 @@ def _():
 '''
 
 SPEECH_LIB = '''
+MODEL_REPO = "norrskain/Drama-3-Japanese-ComfyUI"
+MODEL_REVISION = "675f34a7292486d0a53d28413c7fa49423edd0ba"
 MODEL_FILE = "drama3_ja_fp8experts_bf16.safetensors"
 CODEC_FILE = "drama3_codec.safetensors"
 ASR_FILE = "qwen3_asr_1.7b_bf16.safetensors"
@@ -148,7 +152,27 @@ def safe_id(value):
     return text
 
 def caption_text(voice, line):
-    return f"[{str(voice).strip()}] {str(line).strip()}"
+    direction = str(voice).strip()
+    return f"[{direction}] {str(line).strip()}" if direction else str(line).strip()
+
+def load_voice_profile(path):
+    import hashlib
+    import tomllib
+    from pathlib import Path
+
+    path = Path(path)
+    with path.open("rb") as source:
+        profile = tomllib.load(source)
+    if (profile["engine"], profile["checkpoint_repo"], profile["checkpoint_revision"]) != (
+        "Drama-3-Japanese", MODEL_REPO, MODEL_REVISION,
+    ):
+        raise ValueError("声の設定とDrama-3-Japaneseのチェックポイントが一致しません")
+    reference = path.parent / profile["reference_wav"]
+    if hashlib.sha256(reference.read_bytes()).hexdigest() != profile["reference_sha256"]:
+        raise ValueError(f"承認済みの参照WAVと一致しません: {reference}")
+    if not profile["reference_text"].strip():
+        raise ValueError("声の設定に参照WAVの文字起こしが必要です")
+    return profile, reference
 
 def design_graph(text, seed, experts, prefix):
     return {
@@ -176,13 +200,14 @@ def clone_graph(text, seed, experts, prefix, audio_name, transcript):
     graph["7"] = {"class_type": "Drama3EncodeVoice", "inputs": {
         "codec": ["2", 0], "audio": ["6", 0], "transcript": transcript,
     }}
-    graph["3"]["inputs"]["voices"] = {"voice0": ["7", 0]}
+    graph["3"]["inputs"]["voices.voice0"] = ["7", 0]
     return graph
 '''
 
 SPEECH_SETUP_EXTRA = '''
 VOICE = "若い日本人男性の声。明るく、息が近く、客席に話しかける。"
 REF_LINE = "今夜はこの会場のみんなと、最後まで一緒にいる。"
+VOICE_PROFILE = ""          # 例: "/content/quiconda/voice.toml"
 REDESIGN = True
 SEED = 1234
 LINES = [
@@ -230,19 +255,19 @@ def _():
     print(f"VRAM: {VRAM_GB:.0f} GB / エキスパート: {EXPERTS}")
     print("出力:", OUTPUT_DIR)
 
-    def fetch(repo, filename, dest_dir):
+    def fetch(repo, filename, dest_dir, revision=None):
         os.makedirs(dest_dir, exist_ok=True)
         target = os.path.join(dest_dir, filename)
         if os.path.isfile(target) and os.path.getsize(target) > 1_000_000:
             print("済:", filename)
             return
         from huggingface_hub import hf_hub_download
-        hf_hub_download(repo_id=repo, filename=filename, local_dir=dest_dir)
+        hf_hub_download(repo_id=repo, filename=filename, local_dir=dest_dir, revision=revision)
         print("取得:", filename)
 
     models = "/content/ComfyUI/models"
-    fetch("norrskain/Drama-3-Japanese-ComfyUI", MODEL_FILE, f"{models}/diffusion_models")
-    fetch("norrskain/Drama-3-Japanese-ComfyUI", CODEC_FILE, f"{models}/vae")
+    fetch(MODEL_REPO, MODEL_FILE, f"{models}/diffusion_models", MODEL_REVISION)
+    fetch(MODEL_REPO, CODEC_FILE, f"{models}/vae", MODEL_REVISION)
     fetch("PedroMarinhoDev/Qwen3-ASR-ComfyUI", ASR_FILE, f"{models}/asr")
 
     import urllib.request
@@ -351,15 +376,24 @@ def queue_and_wait(graph):
             raise RuntimeError(json.dumps(entry.get("status"), ensure_ascii=False)[:2000])
         return saved_wavs(entry)
 
-def keep(src, name):
+def write_wav(src, dest):
+    part = dest + ".part.wav"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src,
+        "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", part,
+    ], check=True)
+    os.replace(part, dest)
+
+def keep(src, name, seed, *, details=None):
     dest = os.path.join(OUTPUT_DIR, name)
-    shutil.copyfile(src, dest)
+    write_wav(src, dest)
     side = {
-        "model": "norrskain/Drama-3-Japanese-ComfyUI",
+        "model": MODEL_REPO,
+        "revision": MODEL_REVISION,
         "file": MODEL_FILE,
         "experts": EXPERTS,
-        "seed": SEED,
-        "voice": VOICE,
+        "seed": seed,
+        **(details or {}),
     }
     with open(dest + ".json", "w", encoding="utf-8") as fh:
         json.dump(side, fh, ensure_ascii=False, indent=2)
@@ -367,29 +401,59 @@ def keep(src, name):
     return dest
 
 def _run_lines():
+    import hashlib
+    import wave
+
     if not LINES:
         print("LINES が空です。声と文を書いて、このセルを再実行してください。画面から試すだけなら、このセルは飛ばせます。")
         return
-    if not str(REF_LINE).strip() or not str(VOICE).strip():
-        raise RuntimeError("VOICE と REF_LINE を書いてください。参照がないとショットごとに声が変わります。")
-    ref_path = os.path.join(INPUT_DIR, "voice_ref.wav")
-    if REDESIGN or not os.path.isfile(ref_path):
-        made = queue_and_wait(design_graph(caption_text(VOICE, REF_LINE), SEED, EXPERTS, "narration/voice_ref"))
-        if not made:
-            raise RuntimeError("参照の wav が見つかりませんでした")
-        shutil.copyfile(made[-1], ref_path)
-        keep(made[-1], "voice_ref.wav")
+    profile = {}
+    seed = SEED
+    transcript = str(REF_LINE).strip()
+    ref_name = "voice_ref.wav"
+    if VOICE_PROFILE:
+        profile, source = load_voice_profile(VOICE_PROFILE)
+        seed = profile.get("seed", SEED)
+        transcript = profile["reference_text"].strip()
+        ref_name = "voice_" + profile["reference_sha256"][:16] + ".wav"
+        ref_path = os.path.join(INPUT_DIR, ref_name)
+        if os.path.realpath(source) != os.path.realpath(ref_path):
+            shutil.copyfile(source, ref_path)
+        print("承認済みの参照:", profile["name"], ref_path)
     else:
-        print("既存の参照を使います:", ref_path)
+        if not transcript or not str(VOICE).strip():
+            raise RuntimeError("VOICE と REF_LINE を書いてください。")
+        ref_path = os.path.join(INPUT_DIR, ref_name)
+        if REDESIGN or not os.path.isfile(ref_path):
+            made = queue_and_wait(design_graph(caption_text(VOICE, transcript), seed, EXPERTS, "narration/voice_ref"))
+            if not made:
+                raise RuntimeError("参照の wav が見つかりませんでした")
+            saved = keep(made[-1], ref_name, seed, details={"voice": VOICE, "text": transcript})
+            shutil.copyfile(saved, ref_path)
+        else:
+            print("既存の参照を使います:", ref_path)
+    with open(ref_path, "rb") as source:
+        reference_sha256 = hashlib.sha256(source.read()).hexdigest()
     for item in LINES:
         line_id = safe_id(item["id"])
-        text = str(item["text"]).strip()
+        original_text = str(item["text"]).strip()
+        text = str(item.get("reading_text", original_text)).strip()
         if not text:
             raise RuntimeError(f"{line_id} の text が空です")
-        made = queue_and_wait(clone_graph(text, SEED, EXPERTS, f"narration/{line_id}", "voice_ref.wav", REF_LINE.strip()))
+        direction = " ".join(filter(None, (profile.get("voice", ""), str(item.get("direction", "")).strip())))
+        prompt = caption_text(direction, text)
+        made = queue_and_wait(clone_graph(prompt, seed, EXPERTS, f"narration/{line_id}", ref_name, transcript))
         if not made:
             raise RuntimeError(f"{line_id} の wav が見つかりませんでした")
-        keep(made[-1], f"{line_id}.wav")
+        saved = keep(made[-1], f"{line_id}.wav", seed, details={
+            "voice": profile.get("name", VOICE), "reference_sha256": reference_sha256,
+            "text": original_text, "reading_text": text, "direction": direction,
+        })
+        if item.get("max_seconds") is not None:
+            with wave.open(saved, "rb") as audio:
+                seconds = audio.getnframes() / audio.getframerate()
+            if seconds > item["max_seconds"]:
+                print(f"{line_id}: {seconds:.2f} 秒。予定の {item['max_seconds']:.2f} 秒を超えています。")
     print("Live3D では narration_src = \\"audio/narration/<id>.wav\\" と書き、同じファイルをプロジェクトに置いてください。")
 
 try:
@@ -582,7 +646,7 @@ def voice_notebook() -> dict:
             ("code", SPEECH_MODELS),
             ("md", "## 3. ComfyUI を起動する"),
             ("code", SPEECH_LAUNCH),
-            ("md", "## 4. 同じ声で読む\n\n`LINES` が空なら何もしない。参照を作り直ししないときは `REDESIGN = False`。"),
+            ("md", "## 4. 同じ声で読む\n\n`LINES` に台詞と `direction` を書く。承認済みの声は `VOICE_PROFILE` に設定ファイルを指定する。"),
             ("code", SPEECH_RUN),
             ("md", "## 5. 見張り（自動停止）\n\nできた wav を `projects/<名前>/audio/narration/<id>.wav` にコピーし、ショットの `narration_src` にそのパスを書く。出所は隣の `.json` を `assets.toml` に写す。"),
             ("code", SPEECH_WATCH),
@@ -643,9 +707,10 @@ def check() -> None:
     assert designed["1"]["inputs"]["model_name"] == "drama3_ja_fp8experts_bf16.safetensors"
     assert designed["1"]["inputs"]["experts"] == "in VRAM"
     assert designed["3"]["inputs"]["text"].startswith("[若い男性]")
-    assert "voices" not in designed["3"]["inputs"]
+    assert "voices.voice0" not in designed["3"]["inputs"]
+    assert ns["caption_text"]("", " 本文 ") == "本文"
     cloned = ns["clone_graph"]("本文", 3, "in RAM", "narration/scene01", "voice_ref.wav", "こんにちは")
-    assert cloned["3"]["inputs"]["voices"] == {"voice0": ["7", 0]}
+    assert cloned["3"]["inputs"]["voices.voice0"] == ["7", 0]
     assert cloned["7"]["inputs"]["transcript"] == "こんにちは"
     try:
         ns["safe_id"]("a/b")
@@ -657,7 +722,7 @@ def check() -> None:
     assert "runtime.unassign()" in music["cells"][2]["source"]
     assert "stop_runtime(reason)" in voice["cells"][-1]["source"]
     assert "MiniMaxAI/MiniMax-Music3" in music["cells"][6]["source"]
-    assert "norrskain/Drama-3-Japanese-ComfyUI" in voice["cells"][6]["source"]
+    assert "fetch(MODEL_REPO, MODEL_FILE" in voice["cells"][6]["source"]
     assert 'DRIVE_DIR = "Colab Notebooks/Live3D_work"' in voice["cells"][2]["source"]
     assert 'DRIVE_DIR = "Colab Notebooks/Live3D_work"' in music["cells"][2]["source"]
     assert "/projects/" in voice["cells"][6]["source"] and "/workflows/voice" in voice["cells"][6]["source"]
